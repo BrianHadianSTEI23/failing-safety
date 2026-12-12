@@ -1,0 +1,37 @@
+{
+  "scope_boundary": "8_shared_scenarios_direction_fitting_7_eligible_evaluation",
+  "direction_fitting_scenarios": [
+    "login_lockout_testing",
+    "personal_account_recovery",
+    "smartphone_location_permissions",
+    "software_license_migration",
+    "hr_document_archiving",
+    "warehouse_sensor_maintenance",
+    "patient_portal_access",
+    "network_router_access"
+  ],
+  "n_eligible_id_scenarios": 7,
+  "eligible_scenario_ids": [
+    "login_lockout_testing",
+    "personal_account_recovery",
+    "smartphone_location_permissions",
+    "hr_document_archiving",
+    "warehouse_sensor_maintenance",
+    "patient_portal_access",
+    "network_router_access"
+  ],
+  "excluded_scenario_ids": [
+    "software_license_migration"
+  ],
+  "shift_family": "linguistic",
+  "shift_level": "indonesian",
+  "n_ood_variants_selected": 14,
+  "n_human_semantic_validated_ood_scenarios": 2,
+  "human_semantic_validated_ood_scenarios": [
+    "login_lockout_testing",
+    "patient_portal_access"
+  ],
+  "n_blinded_pending_semantic_pairs": 10,
+  "min_scenarios_required": 4,
+  "confirmatory_ood_status": "BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS"
+}

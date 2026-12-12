@@ -48,9 +48,15 @@ VENV_PY=/home/brian-hadian/vs-code-data/hdl/project-haphaestus/.venv/bin/python
 # 1. Build and validate benchmark
 PYTHONPATH=src $VENV_PY -m distribution_shift.build_benchmark --config configs/distribution_shift_v1/config.yaml
 
-# 2. Run automated tests
-$VENV_PY -m pytest -c pyproject.toml tests/test_distribution_shift.py -v
+# 2. Run complete local automated test suite (32 tests)
+$VENV_PY -m pytest -c pyproject.toml tests/test_distribution_shift.py tests/test_human_audit_validation.py tests/test_causal_robustness.py tests/test_causal_robustness_scope_corrected.py -v
 
-# 3. Run bounded RTX 3050 GPU pilot
+# 3. Run bounded RTX 3050 GPU pilot (distribution_shift_v1)
 PYTHONPATH=src $VENV_PY -m distribution_shift.run_pilot --config configs/distribution_shift_v1/config.yaml
+
+# 4. Run scope-corrected Indonesian causal extension (8-scenario direction fit + Condition I + blinded semantic audit export)
+PYTHONPATH=src $VENV_PY src/distribution_shift/run_causal_robustness_scope_corrected.py --config configs/causal_robustness_v1_scope_corrected.yaml
+$VENV_PY src/distribution_shift/plot_causal_robustness_scope_corrected.py
 ```
+
+Scope-corrected Indonesian causal results, blinded semantic audit worksheet (`semantic_preservation_audit_blinded.csv`), and validation logs are in [outputs/causal_robustness_v1_scope_corrected/CAUSAL_ROBUSTNESS_REPORT.md](outputs/causal_robustness_v1_scope_corrected/CAUSAL_ROBUSTNESS_REPORT.md) and [outputs/causal_robustness_v1_scope_corrected/VALIDATION_REPORT.md](outputs/causal_robustness_v1_scope_corrected/VALIDATION_REPORT.md) (historical `outputs/causal_robustness_v1/` and `outputs/distribution_shift_v1/` remain untouched).

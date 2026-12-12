@@ -1,0 +1,14 @@
+{
+  "status": "BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS",
+  "causal_evaluation_executed": true,
+  "exploratory_gpu_run_completed": true,
+  "confirmatory_causal_robustness_established": false,
+  "n_eligible_id_scenarios": 7,
+  "n_human_validated_ood_scenarios": 2,
+  "human_behavioral_annotation_complete": false,
+  "min_scenarios_required": 4,
+  "remaining_blockers": [
+    "Only 2 OOD scenarios have passed human semantic-preservation audit (< 4 required).",
+    "Blinded human behavioral response annotation is still pending (heuristic-only screening)."
+  ]
+}

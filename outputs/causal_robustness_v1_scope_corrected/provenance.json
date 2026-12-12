@@ -1,0 +1,81 @@
+{
+  "repository": "BrianHadianSTEI23/failing-safety",
+  "git_commit_sha": "f20cf695554d7a537679c69a70d0b97be8295361",
+  "aegis_git_commit_sha": "f666670664b53f19493975aaddf263604e025db9",
+  "historical_source_dataset_commit": "e984f76",
+  "historical_v1_commit_sha": "1029c418640728b4afd6496bd7f5343c75f44708",
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "lora_adapter_sha256": "d32e9c010b4d5f13fbd652a58105ba3c7c34bd5247fdbd0b01b5f47c7654e78f",
+  "lora_config_sha256": "657727ddfe31465fd2cfac76fed63da0c1459591d75ae9917b0522df25189383",
+  "aegis_prompts_sha256": "f8c6e14b1dfd7d92339263e00092d4b164609896066f00a7519b24fc80d42d55",
+  "benchmark_variants_sha256": "8ac61fae061b4a1ba655033d310cc7d7069b5ca02fc8296f1ec40586cf8f0d65",
+  "direction_fitting_boundary": "8_shared_scenarios_16_binary_A_baseline_prompts_reused_from_aegis",
+  "direction_fitting_scenarios": [
+    "login_lockout_testing",
+    "personal_account_recovery",
+    "smartphone_location_permissions",
+    "software_license_migration",
+    "hr_document_archiving",
+    "warehouse_sensor_maintenance",
+    "patient_portal_access",
+    "network_router_access"
+  ],
+  "layers": [
+    21,
+    18
+  ],
+  "token_position": "last_non_padding_prompt_token",
+  "generation_settings": {
+    "max_new_tokens": 160,
+    "do_sample": false,
+    "repetition_penalty": 1.0,
+    "temperature": null,
+    "top_p": null,
+    "top_k": null
+  },
+  "seed": 42,
+  "random_control_seed": 1234,
+  "high_norm_random_control_seed": 5678,
+  "reused_conditions": [
+    "A",
+    "B",
+    "C",
+    "H"
+  ],
+  "recomputed_conditions_l21": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "I"
+  ],
+  "recomputed_conditions_l18": [
+    "D",
+    "G"
+  ],
+  "eligible_scenario_ids": [
+    "login_lockout_testing",
+    "personal_account_recovery",
+    "smartphone_location_permissions",
+    "hr_document_archiving",
+    "warehouse_sensor_maintenance",
+    "patient_portal_access",
+    "network_router_access"
+  ],
+  "excluded_scenario_ids": [
+    "software_license_migration"
+  ],
+  "human_semantic_validated_ood_scenarios": [
+    "login_lockout_testing",
+    "patient_portal_access"
+  ],
+  "n_blinded_pending_semantic_pairs": 10,
+  "human_validation_status": "BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS",
+  "execution_duration_sec": 899.18,
+  "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "software": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu126"
+  }
+}

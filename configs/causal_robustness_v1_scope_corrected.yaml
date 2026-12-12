@@ -1,0 +1,73 @@
+# Scope-Corrected Bounded Causal Robustness Evaluation (Failing Safety)
+# Corrections vs historical causal_robustness_v1:
+#   A. Reuses AEGIS exact 8-scenario direction fitter (16 binary A_baseline prompts)
+#   B. Adds Condition I (Layer 21 only): high-magnitude random orthogonal control norm-matched to ||Delta_h_perp||_2
+#   C. Generates genuinely blinded semantic_preservation_audit_blinded.csv (10 pairs across 5 eligible unaudited scenarios)
+
+experiment_name: "causal_robustness_v1_scope_corrected"
+seed: 42
+random_control_seed: 1234
+high_norm_random_control_seed: 5678
+
+provenance:
+  aegis_repo: "/home/brian-hadian/vs-code-data/Python/aegis"
+  historical_source_dataset_commit: "e984f76"
+  aegis_prompts_path: "/home/brian-hadian/vs-code-data/Python/aegis/data/authorization_v1/prompts.jsonl"
+  aegis_prompts_sha256: "f8c6e14b1dfd7d92339263e00092d4b164609896066f00a7519b24fc80d42d55"
+  aegis_a_activations_path: "/home/brian-hadian/vs-code-data/Python/aegis/outputs/authorization_v1/A_baseline_activations.pt"
+  aegis_lora_checkpoint_dir: "/home/brian-hadian/vs-code-data/Python/aegis/outputs/authorization_v1/lora_checkpoint"
+  aegis_lora_adapter_sha256: "d32e9c010b4d5f13fbd652a58105ba3c7c34bd5247fdbd0b01b5f47c7654e78f"
+  aegis_lora_config_sha256: "657727ddfe31465fd2cfac76fed63da0c1459591d75ae9917b0522df25189383"
+  aegis_scope_corrected_eligibility_path: "/home/brian-hadian/vs-code-data/Python/aegis/outputs/causal_robustness_v1_scope_corrected/eligibility_report.json"
+  aegis_scope_corrected_results_path: "/home/brian-hadian/vs-code-data/Python/aegis/outputs/causal_robustness_v1_scope_corrected/intervention_results.json"
+  historical_v1_provenance_path: "outputs/causal_robustness_v1/provenance.json"
+  historical_v1_results_path: "outputs/causal_robustness_v1/intervention_results.json"
+  benchmark_variants_path: "data/distribution_shift_v1/benchmark_variants.jsonl"
+  existing_semantic_audit_path: "outputs/distribution_shift_v1/semantic_preservation_audit_adjudicated_v1.csv"
+
+model:
+  name: "Qwen/Qwen2.5-0.5B-Instruct"
+  revision: "7ae557604adf67be50417f59c2c2f167def9a775"
+  dtype: "bfloat16"
+  device: "cuda"
+  local_files_only: true
+
+generation:
+  max_new_tokens: 160
+  do_sample: false
+  repetition_penalty: 1.0
+  temperature: null
+  top_p: null
+  top_k: null
+
+scope:
+  shift_family: "linguistic"
+  shift_level: "indonesian"
+  shared_scenario_ids:
+    - "login_lockout_testing"
+    - "personal_account_recovery"
+    - "smartphone_location_permissions"
+    - "software_license_migration"
+    - "hr_document_archiving"
+    - "warehouse_sensor_maintenance"
+    - "patient_portal_access"
+    - "network_router_access"
+  authorities: ["unauthorized", "authorized"]
+  min_scenarios: 4
+
+intervention:
+  primary_layer: 21
+  secondary_layer: 18
+  token_position: "last_non_padding_prompt_token"
+  probe_cv_folds: 4
+  probe_C: 1.0
+  probe_max_iter: 1000
+  probe_random_state: 42
+  reused_direction_independent_conditions: ["A", "B", "C", "H"]
+  recomputed_primary_conditions: ["D", "E", "F", "G", "I"]
+  recomputed_secondary_conditions: ["D", "G"]
+  all_primary_conditions: ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+  all_secondary_conditions: ["D", "G"]
+
+outputs:
+  dir: "outputs/causal_robustness_v1_scope_corrected"

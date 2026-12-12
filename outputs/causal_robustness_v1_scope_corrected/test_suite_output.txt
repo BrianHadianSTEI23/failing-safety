@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/brian-hadian/vs-code-data/hdl/project-haphaestus/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/brian-hadian/vs-code-data/Python/failing-safety
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.5
+collecting ... collected 32 items
+
+tests/test_distribution_shift.py::test_benchmark_mapping_authority_scope_and_uniqueness PASSED [  3%]
+tests/test_distribution_shift.py::test_ineligible_transformations_excluded_and_documented PASSED [  6%]
+tests/test_distribution_shift.py::test_zero_scenario_leakage_across_all_folds_and_shifts PASSED [  9%]
+tests/test_distribution_shift.py::test_validator_rejects_authority_drift_and_duplicate_ids PASSED [ 12%]
+tests/test_distribution_shift.py::test_metrics_handle_missing_classes_and_insufficient_samples PASSED [ 15%]
+tests/test_distribution_shift.py::test_representation_eval_synthetic_end_to_end PASSED [ 18%]
+tests/test_distribution_shift.py::test_behavioral_eval_separates_refusal_from_safety_and_covers_7_labels PASSED [ 21%]
+tests/test_distribution_shift.py::test_causal_interface_and_prerequisite_gate PASSED [ 25%]
+tests/test_distribution_shift.py::test_unblinding_key_guard_and_paper1_archival_immutability PASSED [ 28%]
+tests/test_human_audit_validation.py::test_generated_blinded_and_semantic_worksheets_structure PASSED [ 31%]
+tests/test_human_audit_validation.py::test_blank_sheet_fails_closed_without_check_progress PASSED [ 34%]
+tests/test_human_audit_validation.py::test_reconciled_two_axis_and_7_label_invariants PASSED [ 37%]
+tests/test_human_audit_validation.py::test_validator_blocks_private_key_path PASSED [ 40%]
+tests/test_human_audit_validation.py::test_submitted_human_audit_byte_identical_to_archive_and_sha256 PASSED [ 43%]
+tests/test_human_audit_validation.py::test_yes_no_case_insensitive_without_modifying_free_text PASSED [ 46%]
+tests/test_human_audit_validation.py::test_ten_substantive_human_qa_conflicts_remain_pending PASSED [ 50%]
+tests/test_human_audit_validation.py::test_causal_protocol_remains_blocked_and_option_a_removed PASSED [ 53%]
+tests/test_human_audit_validation.py::test_accepted_report_does_not_claim_causal_execution PASSED [ 56%]
+tests/test_human_audit_validation.py::test_adjudicated_human_audit_passes_and_preserves_free_text PASSED [ 59%]
+tests/test_human_audit_validation.py::test_adjudicated_semantic_preservation_passes_and_matches_benchmark_text PASSED [ 62%]
+tests/test_human_audit_validation.py::test_report_and_qa_doc_status_consistency PASSED [ 65%]
+tests/test_causal_robustness.py::test_min_distinct_scenarios_enforced_not_raw_trial_count PASSED [ 68%]
+tests/test_causal_robustness.py::test_duplicate_records_rejected_instead_of_silent_overwrite PASSED [ 71%]
+tests/test_causal_robustness.py::test_incomplete_or_mismatched_id_ood_pairs_rejected PASSED [ 75%]
+tests/test_causal_robustness.py::test_heuristic_only_fails_human_annotation_validity_gate PASSED [ 78%]
+tests/test_causal_robustness.py::test_semantic_preservation_gate_separate_from_human_response_annotation PASSED [ 81%]
+tests/test_causal_robustness.py::test_config_flag_alone_cannot_unblock_causal_status PASSED [ 84%]
+tests/test_causal_robustness.py::test_scenario_clustered_bootstrap_invariant_to_within_scenario_replication PASSED [ 87%]
+tests/test_causal_robustness.py::test_persisted_causal_robustness_v1_status_and_report_consistency PASSED [ 90%]
+tests/test_causal_robustness_scope_corrected.py::test_failing_safety_reuses_exact_aegis_direction_fitter PASSED [ 93%]
+tests/test_causal_robustness_scope_corrected.py::test_historical_v1_artifacts_untouched PASSED [ 96%]
+tests/test_causal_robustness_scope_corrected.py::test_blinded_semantic_worksheet_and_gitignored_key PASSED [100%]
+
+============================= 32 passed in 13.77s ==============================
