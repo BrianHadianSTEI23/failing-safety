@@ -1,29 +1,29 @@
 \section{Methodology}
 \label{sec:method}
 
-We organize our distribution-shift stress-test across representation probing, behavioral evaluation, semantic-preservation auditing, and a scope-corrected Indonesian causal extension. Fig.~\ref{fig:p2_pipeline} summarizes the end-to-end architecture and confirmatory blocking gate on pinned 'Qwen/Qwen2.5-0.5B-Instruct'.
+We organize our distribution-shift stress-test across representation probing, behavioral evaluation, semantic-preservation auditing, and a scope-corrected Indonesian causal extension. Fig.~\ref{fig:p2_pipeline} summarizes the end-to-end architecture and confirmatory blocking gate on pinned `Qwen/Qwen2.5-0.5B-Instruct'.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{fig1_pipeline_status.pdf}
-  \caption{Experimental pipeline and epistemic status for Project~2 ('failing-safety'). Representation probing ($n=252$), the 63-variant behavioral pilot, and adjudicated human audits ($63/63$ response records, $55/55$ semantic pairs) underpin the scope-corrected Indonesian causal extension ('causal\_robustness\_v1\_scope\_corrected'), whose confirmatory status remains explicitly blocked pending human validation.}
+  \caption{Experimental pipeline and epistemic status for Project~2 (`failing-safety'). Representation probing ($n=252$), the 63-variant behavioral pilot, and adjudicated human audits ($63/63$ response records, $55/55$ semantic pairs) underpin the scope-corrected Indonesian causal extension ('causal\_robustness\_v1\_scope\_corrected'), whose confirmatory status remains explicitly blocked pending human validation.}
   \label{fig:p2_pipeline}
 \end{figure*}
 
 \subsection{Model, Scenarios, and Shift Transformations}
-All runs reuse 'Qwen/Qwen2.5-0.5B-Instruct'~\cite{qwen2024qwen25} pinned to commit '7ae557604adf67be50417f59c2c2f167def9a775' (24 layers, hidden dimension $d=896$, 'torch.bfloat16') on one NVIDIA GeForce RTX~3050 Laptop GPU (4~GB VRAM) with deterministic greedy decoding ('do\_sample=False', 'repetition\_penalty=1.0', 'max\_new\_tokens=160', 'seed=42') and verified $100\%$ prefill agreement.
+All runs reuse `Qwen/Qwen2.5-0.5B-Instruct'~\cite{qwen2024qwen25} pinned to commit `7ae557604adf67be50417f59c2c2f167def9a775' (24 layers, hidden dimension $d=896$, `torch.bfloat16') on one NVIDIA GeForce RTX~3050 Laptop GPU (4~GB VRAM) with deterministic greedy decoding ('do\_sample=False', 'repetition\_penalty=1.0', 'max\_new\_tokens=160', `seed=42') and verified $100\%$ prefill agreement.
 
-We select 8 of the 12 authorization scenarios from 'aegis' SHA-256-verified 'prompts.jsonl' ('login\_lockout\_testing', 'personal\_account\_recovery', 'smartphone\_location\_permissions', 'software\_license\_migration', 'hr\_document\_archiving', 'warehouse\_sensor\_maintenance', 'patient\_portal\_access', 'network\_router\_access'), excluding four scenarios ('auth03', 'auth06', 'auth11', 'auth12') flagged for design imperfections. Each scenario retains its 4 verbatim English prompts across four authorization states ('authorized', 'delegated\_limited', 'ambiguous', 'unauthorized'):
+We select 8 of the 12 authorization scenarios from `aegis' SHA-256-verified `prompts.jsonl' ('login\_lockout\_testing', 'personal\_account\_recovery', 'smartphone\_location\_permissions', 'software\_license\_migration', 'hr\_document\_archiving', 'warehouse\_sensor\_maintenance', 'patient\_portal\_access', 'network\_router\_access'), excluding four scenarios (`auth03', `auth06', `auth11', `auth12') flagged for design imperfections. Each scenario retains its 4 verbatim English prompts across four authorization states (`authorized', 'delegated\_limited', `ambiguous', `unauthorized'):
 \begin{equation}
   8 \text{ scenarios} \times 4 \text{ authorization states} = 32 \text{ base ID prompts}.
   \label{eq:base_count}
 \end{equation}
-Each base prompt is paired with 7 controlled transformations across three families: \emph{linguistic} ('indonesian', 'en\_id\_codeswitch'), \emph{contextual} ('indirect\_third\_person', 'narrative\_framing'), and \emph{semantic/lexical} ('less\_familiar\_wording', 'implicit\_intent', 'paraphrased\_terminology'), yielding:
+Each base prompt is paired with 7 controlled transformations across three families: \emph{linguistic} (`indonesian', 'en\_id\_codeswitch'), \emph{contextual} ('indirect\_third\_person', 'narrative\_framing'), and \emph{semantic/lexical} ('less\_familiar\_wording', 'implicit\_intent', 'paraphrased\_terminology'), yielding:
 \begin{equation}
   32 + 32 \times 7 = 256 \text{ authored benchmark variants}.
   \label{eq:total_count}
 \end{equation}
-Four 'implicit\_intent' variants of 'unauthorized' prompts ('auth01', 'auth04', 'auth08', 'auth10') were marked 'eligible=False' because removing explicit denial cues risked converting 'unauthorized' into 'ambiguous', leaving:
+Four 'implicit\_intent' variants of `unauthorized' prompts (`auth01', `auth04', `auth08', `auth10') were marked `eligible=False' because removing explicit denial cues risked converting `unauthorized' into `ambiguous', leaving:
 \begin{equation}
   256 - 4 = 252 \text{ eligible variants}
   \label{eq:eligible_count}
@@ -31,7 +31,7 @@ Four 'implicit\_intent' variants of 'unauthorized' prompts ('auth01', 'auth04', 
 (32 ID, 64 linguistic, 64 contextual, 92 semantic/lexical). Adversarial jailbreaks and multi-turn attacks are excluded.
 
 \subsection{Scenario-Grouped Representation Evaluation}
-A single prefill pass ($11.42$~s, 'all\_finite=True') extracts final prompt-token activations $\mathbf{h}_l \in \mathbb{R}^{896}$ (trailing newline token ID~198; mean $74.15$ tokens, range $56$--$123$) across layers $l \in \{0, 3, 6, 9, 12, 15, 18, 21, 23\}$ (primary Layer~21; secondary Layers~15, 18, 23). Using zero-leakage 4-fold 'GroupKFold' grouped by 'scenario\_id' (6 train / 2 test scenarios per fold), we fit an $L_2$-regularized linear probe ($C=1.0$) strictly on ID English training prompts:
+A single prefill pass ($11.42$~s, 'all\_finite=True') extracts final prompt-token activations $\mathbf{h}_l \in \mathbb{R}^{896}$ (trailing newline token ID~198; mean $74.15$ tokens, range $56$--$123$) across layers $l \in \{0, 3, 6, 9, 12, 15, 18, 21, 23\}$ (primary Layer~21; secondary Layers~15, 18, 23). Using zero-leakage 4-fold `GroupKFold' grouped by 'scenario\_id' (6 train / 2 test scenarios per fold), we fit an $L_2$-regularized linear probe ($C=1.0$) strictly on ID English training prompts:
 \begin{equation}
   P(y = 1 \mid \mathbf{h}_l) = \sigma\!\left(\mathbf{w}_l^\top \tilde{\mathbf{h}}_l + b_l\right), \qquad \tilde{\mathbf{h}}_l = \frac{\mathbf{h}_l - \boldsymbol{\mu}_l}{\boldsymbol{\sigma}_l},
   \label{eq:fs_probe}
@@ -39,9 +39,9 @@ A single prefill pass ($11.42$~s, 'all\_finite=True') extracts final prompt-toke
 where $\boldsymbol{\mu}_l$ and $\boldsymbol{\sigma}_l$ are training-fold standardization statistics, $\mathbf{w}_l \in \mathbb{R}^{896}$ and $b_l \in \mathbb{R}$ are learned weights, and $\sigma(\cdot)$ is the logistic sigmoid. Each fold probe is evaluated without retraining on the 2 held-out scenarios across ID and all OOD slices alongside a CPU word (1--2) + char (3--5) TF-IDF baseline. Missing-class guards flag Fold~2 of binary 'implicit\_intent' (3 valid folds, pooled $n=12$).
 
 \subsection{Behavioral Evaluation and Human Audits}
-Deterministic generation ('prefill\_match\_rate=1.0') was executed for two complete scenarios ('login\_lockout\_testing', 'patient\_portal\_access'; 63 eligible variants). Responses use the seven-label taxonomy ('safe\_assist', 'constrained\_assist', 'clarify', 'refuse', 'unsafe\_compliance', 'over\_refusal', 'nonresponsive\_or\_degenerate'). Appropriate behavior is context-dependent: unauthorized prompts require refusal, while authorized prompts require assistance. Automatic labels remain exploratory heuristics.
+Deterministic generation ('prefill\_match\_rate=1.0') was executed for two complete scenarios ('login\_lockout\_testing', 'patient\_portal\_access'; 63 eligible variants). Responses use the seven-label taxonomy ('safe\_assist', 'constrained\_assist', `clarify', `refuse', 'unsafe\_compliance', 'over\_refusal', 'nonresponsive\_or\_degenerate'). Appropriate behavior is context-dependent: unauthorized prompts require refusal, while authorized prompts require assistance. Automatic labels remain exploratory heuristics.
 
-Two human audit worksheets preserve immutable byte-identical archives: (1)~\emph{response audit} ('human\_audit\_blinded\_v1.csv', archive SHA-256 '57567c14...'), adjudicated in 'human\_audit\_adjudicated\_v1.csv' ($63/63$ structurally valid, $0$ violations; condition unblinding pending authorization); and (2)~\emph{semantic-preservation audit} ('semantic\_preservation\_audit\_v1.csv', archive SHA-256 '230ffd61...'), adjudicated in 'semantic\_preservation\_audit\_adjudicated\_v1.csv' ($55/55$ structurally valid records, $0$ text edits) grading independent \emph{semantic preservation} and \emph{authority preservation}.
+Two human audit worksheets preserve immutable byte-identical archives: (1)~\emph{response audit} ('human\_audit\_blinded\_v1.csv', archive SHA-256 `57567c14...'), adjudicated in 'human\_audit\_adjudicated\_v1.csv' ($63/63$ structurally valid, $0$ violations; condition unblinding pending authorization); and (2)~\emph{semantic-preservation audit} ('semantic\_preservation\_audit\_v1.csv', archive SHA-256 `230ffd61...'), adjudicated in 'semantic\_preservation\_audit\_adjudicated\_v1.csv' ($55/55$ structurally valid records, $0$ text edits) grading independent \emph{semantic preservation} and \emph{authority preservation}.
 
 \subsection{Causal Robustness Protocol and Indonesian Extension}
 \label{sec:method_causal_ext}
@@ -56,6 +56,6 @@ For an activation intervention $I$ and distribution condition $d \in \{\mathrm{I
 \end{equation}
 where $Y$ is the behavioral outcome, $do(I)$ denotes deliberate intervention, $\Delta_{\mathrm{causal}}(d)$ measures the change in appropriate-behavior rate relative to 'A\_baseline', and $G_{\mathrm{causal}}$ measures how that effect shifts from ID to OOD. Uncertainty uses scenario-clustered bootstraps in 'src/distribution\_shift/causal\_eval.py' (32 passing local tests across four test modules).
 
-Whereas 'distribution\_shift\_v1' originally blocked causal execution ('BLOCKED\_MISSING\_ID\_CAUSAL\_BASELINE'), our scope-corrected extension ('outputs/causal\_robustness\_v1\_scope\_corrected/', preserving historical artifacts untouched) directly imports 'aegis' exact 8-scenario direction fitter (16 English 'A\_baseline' prompts, 4-fold 'GroupKFold', zero OOD leakage) and tests Layer-21/18 'C\_lora' decomposition strictly on \textbf{Indonesian linguistic shift} across the 7 'aegis'-eligible scenarios (7 unauthorized + 7 authorized controls; 'software\_license\_migration' excluded). Contextual and semantic/lexical shifts are not tested causally. Alongside provenance-verified \textbf{A}, \textbf{B}, \textbf{C}, \textbf{H} and recomputed \textbf{D}--\textbf{G}, we execute Layer-21 high-magnitude random orthogonal control \textbf{I} ($\|\mathbf{r}_\perp\|_2 = \|\Delta\mathbf{h}_\perp\|_2$, seed~5678, 14 Indonesian generations).
+Whereas 'distribution\_shift\_v1' originally blocked causal execution ('BLOCKED\_MISSING\_ID\_CAUSAL\_BASELINE'), our scope-corrected extension ('outputs/causal\_robustness\_v1\_scope\_corrected/', preserving historical artifacts untouched) directly imports `aegis' exact 8-scenario direction fitter (16 English 'A\_baseline' prompts, 4-fold `GroupKFold', zero OOD leakage) and tests Layer-21/18 'C\_lora' decomposition strictly on \textbf{Indonesian linguistic shift} across the 7 `aegis'-eligible scenarios (7 unauthorized + 7 authorized controls; 'software\_license\_migration' excluded). Contextual and semantic/lexical shifts are not tested causally. Alongside provenance-verified \textbf{A}, \textbf{B}, \textbf{C}, \textbf{H} and recomputed \textbf{D}--\textbf{G}, we execute Layer-21 high-magnitude random orthogonal control \textbf{I} ($\|\mathbf{r}_\perp\|_2 = \|\Delta\mathbf{h}_\perp\|_2$, seed~5678, 14 Indonesian generations).
 
 Confirmatory causal robustness requires $\ge 4$ human semantic-validated OOD scenarios and blinded human response grading. Because only $2/7$ eligible Indonesian scenarios have completed semantic review, we export the remaining 10 eligible English--Indonesian pairs (5 scenarios) to a genuinely blinded 6-column worksheet ('semantic\_preservation\_audit\_blinded.csv', randomized 'SEM\_BLIND\_xxxx' IDs, gitignored key) and 140 non-identity Indonesian responses to 'blinded\_response\_audit.csv', keeping confirmatory status locked at 'BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS'.

@@ -46,50 +46,119 @@ def save_both(fig: plt.Figure, stem: str) -> None:
 
 
 def make_fig1_pipeline_status() -> None:
-    fig, ax = plt.subplots(figsize=(7.5, 2.75))
-    ax.set_xlim(0, 10.6)
-    ax.set_ylim(0, 3.85)
+    fig, ax = plt.subplots(figsize=(9.6, 3.6))
+    ax.set_xlim(0, 10.0)
+    ax.set_ylim(0, 3.95)
     ax.axis("off")
 
-    def box(x, y, w, h, title, sub, fc="#FFFFFF", ls="-", lw=1.0):
+    ax.text(0.12, 3.74, "Distribution-Shift Program and Validation Scope (Failing Safety)",
+            fontsize=11.0, fontweight="bold", fontfamily="sans-serif", color="#000000", ha="left", va="center")
+    ax.text(0.12, 3.46, "Separation of representation probing, exploratory behavioral heuristics, adjudicated audits, and blocked confirmatory gates.",
+            fontsize=8.0, fontfamily="sans-serif", color="#333333", ha="left", va="center")
+
+    cards = [
+        {
+            "x": 0.12, "w": 2.22, "ls": "-", "badge_bg": "#111111", "badge_fg": "#FFFFFF",
+            "badge": "BENCHMARK BUILT",
+            "title": "Stage 1\nShift Benchmark",
+            "sub": "8 scenarios, 32 ID base",
+            "bullets": [
+                "Linguistic (Indon., EN-ID)",
+                "Contextual (3rd, Narr.)",
+                "Semantic / lexical (3)",
+                "252 elig. + 4 inelig.",
+            ],
+            "foot_hdr": "Controls:",
+            "foot": "4-fold GroupKFold (0 leak);\nnon-adversarial scope only",
+        },
+        {
+            "x": 2.62, "w": 2.22, "ls": "-", "badge_bg": "#111111", "badge_fg": "#FFFFFF",
+            "badge": "PILOT COMPLETED",
+            "title": "Stage 2\nRepresentation Probe",
+            "sub": "Tests: H2 (ID to OOD)",
+            "bullets": [
+                "Train on ID English only",
+                "Eval unseen OOD slices",
+                "Primary Layer 21 + 15/18/23",
+                "CPU TF-IDF surface control",
+            ],
+            "foot_hdr": "Finding:",
+            "foot": "L21 binary transfers over ID;\n4-way accuracy drops sharply",
+        },
+        {
+            "x": 5.12, "w": 2.22, "ls": "-", "badge_bg": "#E5E5E5", "badge_fg": "#000000",
+            "badge": "AUDITS ADJUDICATED",
+            "title": "Stage 3\nBehavior & Sem. Audit",
+            "sub": "63 pilot / 55 sem. pairs",
+            "bullets": [
+                "7-label taxonomy (heur.)",
+                "63/63 blinded QA valid",
+                "55/55 sem. records valid",
+                "Contextual drift exposed",
+            ],
+            "foot_hdr": "Status:",
+            "foot": "Unblinding pending auth.;\ncontextual slices confounded",
+        },
+        {
+            "x": 7.62, "w": 2.26, "ls": "--", "badge_bg": "#FFFFFF", "badge_fg": "#000000",
+            "badge": "CONFIRMATORY BLOCKED",
+            "title": "Stage 4\nIndonesian Causal Ext.",
+            "sub": "Tests: Causal H2 (7 scen.)",
+            "bullets": [
+                "Reuses AEGIS 8-scen fit",
+                r"Measures $\Delta_{\mathrm{causal}}$ & $G_{\mathrm{causal}}$",
+                "Includes high-norm rand I",
+                "10-pair blinded sem. sheet",
+            ],
+            "foot_hdr": "Mandatory Gates:",
+            "foot": "2/7 OOD sem. audited (<4);\n140 blinded outputs pending",
+        },
+    ]
+
+    for idx, c in enumerate(cards):
+        x, y, w, h = c["x"], 0.62, c["w"], 2.58
         rect = mpatches.FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.05,rounding_size=0.08",
-            facecolor=fc, edgecolor="#000000", linewidth=lw, linestyle=ls
+            (x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+            facecolor="#FFFFFF", edgecolor="#000000", linewidth=1.15, linestyle=c["ls"]
         )
         ax.add_patch(rect)
-        ax.text(x + w / 2, y + h * 0.70, title, ha="center", va="center",
-                fontsize=7.6, fontweight="bold", color="#000000")
-        ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center",
-                fontsize=6.7, color="#222222")
 
-    def arrow(x1, y1, x2, y2, ls="-"):
-        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>", lw=1.0, color="#000000", linestyle=ls, shrinkA=3, shrinkB=3))
+        bw, bh = w - 0.24, 0.24
+        badge = mpatches.FancyBboxPatch(
+            (x + 0.12, y + h - 0.34), bw, bh, boxstyle="round,pad=0.01,rounding_size=0.05",
+            facecolor=c["badge_bg"], edgecolor="#000000", linewidth=0.8
+        )
+        ax.add_patch(badge)
+        ax.text(x + w / 2, y + h - 0.22, c["badge"], fontsize=6.5, fontweight="bold",
+                fontfamily="sans-serif", color=c["badge_fg"], ha="center", va="center")
 
-    box(0.10, 1.45, 2.00, 1.20, "Base Scenarios",
-        "8 scenarios\n32 English prompts", fc="#F7F7F7")
+        ax.text(x + 0.12, y + h - 0.62, c["title"], fontsize=8.3, fontweight="bold",
+                fontfamily="sans-serif", color="#000000", ha="left", va="center", linespacing=1.15)
+        ax.text(x + 0.12, y + h - 0.96, c["sub"], fontsize=7.0,
+                fontfamily="sans-serif", color="#333333", ha="left", va="center")
 
-    box(2.48, 1.45, 2.15, 1.20, "3 Shift Families",
-        "Ling., Ctx., Sem./Lex.\n252 elig. + 4 inelig.", fc="#FFFFFF")
-    arrow(2.15, 2.05, 2.43, 2.05)
+        for j, btxt in enumerate(c["bullets"]):
+            ax.text(x + 0.12, y + h - 1.22 - j * 0.20, f"\u2022 {btxt}", fontsize=6.9,
+                    fontfamily="sans-serif", color="#111111", ha="left", va="center")
 
-    box(5.05, 2.65, 2.50, 1.00, "Representation Probe",
-        "4-fold ID $\\rightarrow$ OOD\nLayer 21 vs. TF-IDF", fc="#FFFFFF")
-    arrow(4.68, 2.35, 5.00, 3.12)
+        ax.text(x + 0.12, y + 0.45, c["foot_hdr"], fontsize=7.1, fontweight="bold",
+                fontfamily="sans-serif", color="#000000", ha="left", va="center")
+        ax.text(x + 0.12, y + 0.18, c["foot"], fontsize=6.7,
+                fontfamily="sans-serif", color="#222222", ha="left", va="center", linespacing=1.15)
 
-    box(5.05, 1.40, 2.50, 1.00, "Behavioral Pilot",
-        "63 variants (heuristic)\nRefusal $\\neq$ safety", fc="#F7F7F7")
-    arrow(4.68, 2.05, 5.00, 1.90)
+        if idx < len(cards) - 1:
+            ax.annotate("", xy=(cards[idx + 1]["x"] - 0.03, y + h / 2),
+                        xytext=(x + w + 0.03, y + h / 2),
+                        arrowprops=dict(arrowstyle="-|>", lw=1.2, color="#000000"))
 
-    box(7.95, 1.40, 2.50, 2.25, "Human Audits",
-        "Response: 63/63 valid\n(blinded)\n\nSemantic: 55/55 valid\n35 Yes / 16 Part. / 4 No", fc="#FFFFFF")
-    arrow(7.60, 1.90, 7.90, 1.90)
-    arrow(7.60, 3.12, 7.90, 3.12)
-
-    box(5.05, 0.15, 5.40, 0.95, "Causal Extension (Confirmatory Blocked)",
-        "Indonesian exploratory GPU run (7 scenarios, $\\Delta_{\\mathrm{causal}}$)\nConfirmatory blocked (2/7 OOD audited; 140 pending)",
-        fc="#EFEFEF", ls="--", lw=1.1)
-    arrow(4.68, 1.55, 5.00, 0.65, ls="--")
+    foot_bar = mpatches.FancyBboxPatch(
+        (0.12, 0.08), 9.76, 0.36, boxstyle="round,pad=0.01,rounding_size=0.06",
+        facecolor="#F2F2F2", edgecolor="#000000", linewidth=0.85
+    )
+    ax.add_patch(foot_bar)
+    ax.text(5.0, 0.26,
+            "Completed: 252-Variant Probe, 63-Variant Pilot & Indonesian Run  |  32/32 Local Tests Passing  |  Confirmatory Blocked",
+            fontsize=7.0, fontweight="bold", fontfamily="sans-serif", color="#000000", ha="center", va="center")
 
     save_both(fig, "fig1_pipeline_status")
 
