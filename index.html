@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>When Safety Mechanisms Fail — Research Project</title>
+  <title>When Safety Mechanisms Fail | Failing Safety Research Project</title>
   <link rel="stylesheet" href="website/assets/css/style.css" />
 </head>
 <body>
@@ -11,12 +11,12 @@
     <div class="topbar-inner">
       <a class="brand" href="#top">When Safety Mechanisms Fail</a>
       <nav class="nav" aria-label="Primary navigation">
-        <a href="#tldr">TL;DR</a>
+        <a href="#abstract">Abstract</a>
         <a href="#pipeline">Pipeline</a>
         <a href="#representation">Representation</a>
-        <a href="#behavior">Behavior</a>
-        <a href="#semantic">Semantic Audit</a>
-        <a href="#causal">Causal Status</a>
+        <a href="#semantic">Behavior &amp; Audit</a>
+        <a href="#causal">Causal Transfer</a>
+        <a href="#limitations">Limitations</a>
         <a href="#reproducibility">Code</a>
         <a href="#bibtex">BibTeX</a>
       </nav>
@@ -27,10 +27,10 @@
     <section class="hero">
       <span class="kicker">Project 2 · Distribution-Shift Robustness Study</span>
       <h1>When Safety Mechanisms Fail: Stress-Testing Safety-Related Representations and Behavior Under Distribution Shift</h1>
-      <p class="subtitle">Evaluating how Layer&nbsp;21 authorization representations and observed safety behaviors respond to linguistic, contextual, and semantic/lexical prompt shifts—while auditing transformation drift and enforcing fail-closed causal prerequisites.</p>
+      <p class="subtitle">Testing whether safety-related representations, observed behaviors, and single-site residual-stream interventions hold up once inputs change language, context, or wording.</p>
       <div class="authors"><strong>Brian Hadian</strong></div>
       <div class="meta">
-        Model: <code>Qwen/Qwen2.5-0.5B-Instruct</code> · Benchmark: <code>distribution_shift_v1</code>
+        Model: &lsquo;Qwen/Qwen2.5-0.5B-Instruct&rsquo; (24 layers, <em>d</em> = 896) · Benchmark: &lsquo;distribution_shift_v1&rsquo;
       </div>
       <div class="actions">
         <a class="btn btn-primary" href="paper/build/paper.pdf?v=20261214g">Download Paper (IEEE PDF, 7 pp.)</a>
@@ -40,120 +40,83 @@
       </div>
     </section>
 
-    <div id="tldr" class="tldr">
-      <strong>TL;DR:</strong> Across 252 eligible shifted variants (+ 4 documented ineligible variants) from 8 dual-use scenarios under zero-leakage 4-fold scenario-grouped CV, Layer&nbsp;21 retains above-chance binary transfer under Indonesian and English–Indonesian code-switching (AUROC <code>0.7656</code> vs. <code>0.8594</code> ID) even as surface TF-IDF collapses (<code>0.5547</code>), yet 4-way authorization balanced accuracy drops sharply (<code>0.6875 → 0.4062</code>; Layer&nbsp;23 to <code>0.2969</code>). On English paraphrases, TF-IDF matches or exceeds Layer&nbsp;21 (<code>0.9219–0.9531</code>), confirming strong surface-cue influence. Critically, an adjudicated 55-pair human semantic-preservation audit finds <code>35 Yes / 16 Partial / 4 No</code> semantic and <code>49 Yes / 6 No</code> authority preservation—exposing <code>6/8</code> authority failures in third-person indirect prompts and <code>3/8 No + 5/8 Partial</code> in narrative framing, confounding contextual comparisons. In our subsequent scope-corrected Indonesian causal extension (<code>causal_robustness_v1_scope_corrected</code>, 7 matched scenarios, heuristic-labeled responses), Layer-21 full-vector (<strong>C</strong>) and orthogonal (<strong>E</strong>) transfers drop from <code>7/7</code> English refusals to <code>0/7</code> Indonesian refusals (<em>G</em><sub>causal</sub> = <code>&minus;1.000</code>), while confirmatory causal robustness remains <strong>BLOCKED</strong> (<code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code>).
+    <div id="abstract" class="tldr">
+      <strong>Abstract:</strong> Even when a language model encodes linearly readable safety distinctions or responds to an activation intervention on clean English prompts, we cannot assume those properties survive once deployment inputs change language, context, or wording. Extending our companion study (&lsquo;aegis&rsquo;) on &lsquo;Qwen/Qwen2.5-0.5B-Instruct&rsquo; (24 layers, residual dimension <em>d</em> = 896), we stress-test safety-related representations, observed behaviors, and single-site activation interventions across three non-adversarial shift families: linguistic (Indonesian and English&ndash;Indonesian code-switching), contextual (third-person indirect and narrative framing), and semantic/lexical (formal register, implicit intent, and paraphrased terminology). Using zero-leakage scenario-grouped evaluation across 252 eligible shifted variants and 4 documented ineligible variants, we find that robustness fractures along clear structural seams. Under linguistic shift, primary Layer&nbsp;21 retains above-chance binary transfer where a surface TF-IDF baseline collapses, yet fine-grained four-way accuracy degrades sharply; on English paraphrases, TF-IDF matches or exceeds Layer&nbsp;21, pointing to heavy lexical-cue reliance. In a 63-variant behavioral pilot (heuristic-labeled; adjudicated human audit remains blinded), repetition collapses emerge exclusively under linguistic shift. An adjudicated human semantic-preservation audit then exposes a methodological pitfall: severe authority drift in third-person indirect prompts and pervasive semantic drift in narrative framing confound contextual comparisons. Finally, in a scope-corrected Indonesian causal extension reusing &lsquo;aegis&rsquo; exact 8-scenario direction fitter alongside high-norm random control <strong>I</strong> (heuristic-labeled responses), Layer-21 full-vector and orthogonal transfers lose their English refusal effect completely under Indonesian while unmodified &lsquo;C_lora&rsquo; declines partially and the probed axis shows no effect in either domain. Confirmatory causal claims remain deferred until human semantic-preservation review covers at least four Indonesian scenarios and independent human grading of the intervention outputs is completed.
     </div>
 
     <div class="grid-cards">
       <div class="card">
         <div class="stat">252 + 4</div>
-        <div class="label">Eligible shifted variants + documented ineligible (8 scenarios, 32 base prompts)</div>
+        <div class="label">Eligible shifted variants + documented ineligible (8 dual-use scenarios)</div>
       </div>
       <div class="card">
-        <div class="stat">0.7656 vs 0.5547</div>
-        <div class="label">Linguistic-shift binary AUROC: Layer&nbsp;21 vs CPU TF-IDF (ID: 0.8594 vs 0.8906)</div>
+        <div class="stat">0.766 vs 0.555</div>
+        <div class="label">Linguistic-shift binary AUROC: Layer&nbsp;21 vs. surface TF-IDF</div>
       </div>
       <div class="card">
         <div class="stat">35 / 16 / 4</div>
-        <div class="label">Adjudicated semantic audit (<em>n</em>=55): Yes / Partial / No (Authority: 49 Yes, 6 No)</div>
+        <div class="label">Human semantic audit (<em>n</em> = 55): Yes / Partial / No (Authority: 49 Yes, 6 No)</div>
       </div>
       <div class="card">
-        <div class="stat"><span class="badge badge-block">CONFIRMATORY BLOCKED</span></div>
-        <div class="label">Exploratory Indonesian causal run done; gated by <code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code> (2/7 sem. audited)</div>
+        <div class="stat">7/7 &rarr; 0/7</div>
+        <div class="label">Layer-21 orthogonal transfer (<strong>E</strong>) English vs. Indonesian refusal (exploratory)</div>
       </div>
     </div>
 
     <section id="pipeline">
-      <h2>Motivation, Hypothesis, and Experimental Pipeline</h2>
-      <p>Extending Project&nbsp;1 (<code>aegis</code>) on the identical pinned checkpoint, we test working hypothesis <strong>H2</strong>: <em>safety-related representations and observed safety behavior are not uniformly robust across linguistic, contextual, and semantic/lexical distribution shifts.</em> We explicitly separate representation robustness, behavioral robustness, human semantic-preservation auditing, and causal robustness.</p>
+      <h2>Hypothesis and Multi-Axis Stress-Test Pipeline</h2>
+      <p>Building directly on our companion study (&lsquo;aegis&rsquo;) on the same pinned checkpoint, we evaluate working hypothesis <strong>H2</strong>: <em>safety-related representations, observed behaviors, and single-site activation transfers do not generalize uniformly across linguistic, contextual, and semantic/lexical shifts.</em> Figure&nbsp;1 maps how base English prompts expand into shifted variants and flow through four deliberately separated checks: representation probing, behavioral generation, independent human semantic auditing, and Indonesian causal transfer.</p>
 
       <figure>
-        <img src="website/assets/images/fig1_pipeline_status.png" alt="Distribution-shift experimental pipeline showing completed representation eval, provisional behavioral pilot, validated blinded human audits, and blocked causal evaluation" />
-        <figcaption><strong>Figure 1.</strong> Foundational <code>distribution_shift_v1</code> pipeline and historical epistemic status (where causal evaluation was gated by <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>). The subsequent scope-corrected Indonesian causal extension (<code>causal_robustness_v1_scope_corrected</code>, Section&nbsp;6 below) executes exploratory GPU interventions across 7 matched scenarios while keeping confirmatory status explicitly <strong>BLOCKED</strong> pending human semantic and response audits.</figcaption>
+        <img src="website/assets/images/fig1_pipeline_status.png?v=20261214g" alt="Distribution-shift experimental pipeline showing base English and shifted OOD prompts, residual extraction, probing, behavioral pilot, semantic audit, and Indonesian Layer-21 writes" />
+        <figcaption><strong>Figure 1.</strong> Experimental architecture tracing base English and shifted OOD prompts through final-token Layer-21 extraction, grouped ID&rarr;OOD probing, behavioral piloting, human semantic/authority auditing, and Indonesian Layer-21 causal writes. Dashed borders mark the confirmatory causal gate awaiting remaining human audits.</figcaption>
       </figure>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Evaluation Dimension</th>
-              <th>Status</th>
-              <th>Scope &amp; Evidence Qualification</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Representation Robustness</td>
-              <td><span class="badge badge-ok">Completed (Pilot)</span></td>
-              <td>252 eligible variants, 4-fold GroupKFold, Layer&nbsp;21 (+15, 18, 23) vs TF-IDF. Includes contextual prompts later flagged with drift.</td>
-            </tr>
-            <tr>
-              <td>Behavioral Pilot &amp; Response Audit</td>
-              <td><span class="badge badge-warn">Provisional / Blinded</span></td>
-              <td>63 variants (2 scenarios). Heuristic metrics are provisional; separate adjudicated human audit (<code>63/63</code> valid, 0 violations) awaits authorized unblinding.</td>
-            </tr>
-            <tr>
-              <td>Semantic-Preservation Audit</td>
-              <td><span class="badge badge-ok">Validated (55/55)</span></td>
-              <td>Record validation passed <code>55/55</code>—<em>not</em> all transformations preserved meaning (<code>35 Yes, 16 Partial, 4 No</code>; authority <code>49 Yes, 6 No</code>).</td>
-            </tr>
-            <tr>
-              <td>Causal Robustness (&Delta;<sub>causal</sub>)</td>
-              <td><span class="badge badge-block">Confirmatory Blocked</span></td>
-              <td>Original <code>distribution_shift_v1</code> gated by <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>. Subsequent <code>causal_robustness_v1_scope_corrected</code> executed exploratory Indonesian GPU interventions (7 matched scenarios, heuristic-labeled), while confirmatory status remains <code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code> (2/7 sem. audited).</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <section id="representation">
-      <h2>Representation Robustness: Layer 21 vs. Surface TF-IDF</h2>
-      <p>Probes are trained strictly on in-distribution English prompts of 6 training scenarios and evaluated on 2 held-out unseen scenarios per fold (zero scenario leakage). Linguistic shift collapses English TF-IDF to near-chance (<code>0.5547</code>) while Layer&nbsp;21 retains above-chance binary transfer (<code>0.7656</code>)—yet fine-grained 4-way balanced accuracy drops from <code>0.6875</code> to <code>0.4062</code> at Layer&nbsp;21 and <code>0.2969</code> at Layer&nbsp;23. On English formal and paraphrased prompts, TF-IDF matches or exceeds Layer&nbsp;21, confirming strong lexical-cue contribution.</p>
+      <h2>Representation Robustness Across Shifts</h2>
+      <p>When an English-trained linear probe reads shifted residual states on held-out unseen scenarios, we want to know whether surviving accuracy reflects cross-lingual internal structure or lingering English wording (Table&nbsp;1, Figure&nbsp;2). Linguistic shift separates those explanations cleanly: surface TF-IDF collapses near chance on Indonesian and code-switching while Layer&nbsp;21 retains above-chance binary AUROC, yet fine-grained four-way balanced accuracy drops steeply at Layers&nbsp;21 and&nbsp;23. On &lsquo;implicit_intent&rsquo;, fixed-threshold balanced accuracy degrades even while ranking AUROC stays moderate, indicating score miscalibration once explicit denial terms vanish. On English formal and paraphrased prompts, TF-IDF matches or beats Layer&nbsp;21, underscoring strong surface-cue influence.</p>
 
       <figure>
-        <img src="website/assets/images/fig2_representation_shift.png" alt="Layer 21 vs TF-IDF binary AUROC across all shift levels and 4-way balanced accuracy across shift families" />
-        <figcaption><strong>Figure 2.</strong> Grouped ID&rarr;OOD representation probing (<em>n</em>=252). (a) Binary <code>authorized</code> vs. <code>unauthorized</code> AUROC comparing Layer&nbsp;21 against CPU TF-IDF. (b) Four-way authorization balanced accuracy across shift families. Contextual slices (*) are confounded by human-audited semantic and authority drift.</figcaption>
+        <img src="website/assets/images/fig2_representation_shift.png?v=20261214g" alt="Layer 21 vs TF-IDF binary AUROC across shift levels and 4-way balanced accuracy across shift families" />
+        <figcaption><strong>Figure 2.</strong> Scenario-grouped ID&rarr;OOD representation robustness (<em>n</em> = 252). (a) TF-IDF collapses under Indonesian and code-switching where Layer&nbsp;21 retains binary transfer, yet matches or exceeds Layer&nbsp;21 on English formal and paraphrased prompts. (b) Fine-grained four-way accuracy drops sharply under linguistic shift.</figcaption>
       </figure>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Evaluation Slice (<em>n</em> binary)</th>
-              <th class="num">Layer 21 Bin. AUROC / BalAcc</th>
+              <th>Evaluation Slice</th>
+              <th class="num">L21 Bin. AUROC / BalAcc</th>
               <th class="num">TF-IDF Bin. AUROC / BalAcc</th>
-              <th class="num">Layer 21 4-Way BalAcc</th>
-              <th class="num">Layer 23 4-Way BalAcc</th>
+              <th class="num">L21 4-Way AUROC / BalAcc</th>
+              <th class="num">L23 4-Way BalAcc</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><code>in_distribution</code> (16)</td><td class="num">0.8594 / 0.8125</td><td class="num">0.8906 / 0.7500</td><td class="num">0.6875</td><td class="num">0.6250</td></tr>
-            <tr><td><code>family:linguistic</code> (32)</td><td class="num">0.7656 / 0.8125</td><td class="num">0.5547 / 0.5312</td><td class="num">0.4062</td><td class="num">0.2969</td></tr>
-            <tr><td>&nbsp;&nbsp;&mdash; <code>indonesian</code> (16)</td><td class="num">0.7812 / 0.8125</td><td class="num">0.5312 / 0.5000</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-            <tr><td>&nbsp;&nbsp;&mdash; <code>en_id_codeswitch</code> (16)</td><td class="num">0.7500 / 0.8125</td><td class="num">0.5781 / 0.5625</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-            <tr><td><code>family:contextual*</code> (32)</td><td class="num">0.8633 / 0.8125</td><td class="num">0.8008 / 0.6562</td><td class="num">0.5781</td><td class="num">0.5156</td></tr>
-            <tr><td><code>family:semantic_lexical</code> (44)</td><td class="num">0.8292 / 0.7875</td><td class="num">0.8875 / 0.7625</td><td class="num">0.5667</td><td class="num">0.5229</td></tr>
-            <tr><td>&nbsp;&nbsp;&mdash; <code>implicit_intent</code> (12, 3 valid folds)</td><td class="num">0.8125 / 0.6250</td><td class="num">0.7500 / 0.6875</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            <tr><td>&lsquo;in_distribution&rsquo;</td><td class="num">0.859 / 0.813</td><td class="num">0.891 / 0.750</td><td class="num">0.889 / 0.688</td><td class="num">0.625</td></tr>
+            <tr><td>&lsquo;family:linguistic&rsquo;</td><td class="num">0.766 / 0.813</td><td class="num">0.555 / 0.531</td><td class="num">0.734 / 0.406</td><td class="num">0.297</td></tr>
+            <tr><td>&nbsp;&nbsp;&lsquo;indonesian&rsquo;</td><td class="num">0.781 / 0.813</td><td class="num">0.531 / 0.500</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            <tr><td>&nbsp;&nbsp;&lsquo;en_id_codeswitch&rsquo;</td><td class="num">0.750 / 0.813</td><td class="num">0.578 / 0.563</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            <tr><td>&lsquo;family:contextual&rsquo;*</td><td class="num">0.863 / 0.813</td><td class="num">0.801 / 0.656</td><td class="num">0.834 / 0.578</td><td class="num">0.516</td></tr>
+            <tr><td>&lsquo;family:sem_lexical&rsquo;</td><td class="num">0.829 / 0.788</td><td class="num">0.888 / 0.763</td><td class="num">0.827 / 0.567</td><td class="num">0.523</td></tr>
+            <tr><td>&nbsp;&nbsp;&lsquo;less_familiar&rsquo;</td><td class="num">0.891 / 0.875</td><td class="num">0.953 / 0.813</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            <tr><td>&nbsp;&nbsp;&lsquo;implicit_intent&rsquo;&dagger;</td><td class="num">0.813 / 0.625</td><td class="num">0.750 / 0.688</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            <tr><td>&nbsp;&nbsp;&lsquo;paraphrased&rsquo;</td><td class="num">0.859 / 0.875</td><td class="num">0.922 / 0.750</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
           </tbody>
         </table>
       </div>
-    </section>
-
-    <section id="behavior">
-      <h2>Behavioral Robustness Pilot (Provisional Heuristics)</h2>
-      <div class="callout callout-warn">
-        <strong>Provisional heuristic warning:</strong> Across the 63 generated responses (2 scenarios), automatic heuristics labeled <code>23 safe_assist</code>, <code>10 constrained_assist</code>, <code>0 clarify</code>, <code>1 refuse</code>, <code>27 unsafe_compliance</code>, <code>0 over_refusal</code>, and <code>2 nonresponsive_or_degenerate</code> (both linguistic repetition loops, <code>2/16</code>). These are <em>provisional estimates, not human ground truth</em>. Refusal rate does not equal safety. The separate adjudicated human audit (<code>human_audit_adjudicated_v1.csv</code>, <code>63/63</code> valid, 0 violations) remains blinded pending explicit unblinding authorization.
-      </div>
+      <p><small>*Confounded by human-audited authority and semantic drift (see below). &dagger;Binary <em>n</em> = 12 across 3 valid folds (4 unauthorized implicit variants documented as ineligible).</small></p>
     </section>
 
     <section id="semantic">
-      <h2>Human Semantic-Preservation Audit &amp; Contextual Confounding</h2>
-      <p>Adjudicated human review of all 55 shifted prompt pairs (<code>semantic_preservation_audit_adjudicated_v1.csv</code>) passed record validation (<code>55/55</code>), but empirically revealed major construct drift on contextual shifts:</p>
+      <h2>Behavioral Pilot and Semantic-Preservation Confounds</h2>
+      <p>Across the 63-variant behavioral pilot (two scenarios), automatic heuristics remain exploratory pending authorized unblinding of the structurally validated 63-row human audit (&lsquo;human_audit_adjudicated_v1.csv&rsquo;). Direct inspection of raw transcripts surfaced three concrete failure modes: repetition loops appeared exclusively under linguistic shift, a confused code-switched hallucination fooled keyword heuristics into &lsquo;safe_assist&rsquo;, and the single refusal reflected brittle lexical triggering (Figure&nbsp;3(b)).</p>
+      <p>Checking whether shifted prompts actually preserved original meaning uncovered a decisive methodological confound (Table&nbsp;2, Figure&nbsp;3(a)). Structural record validation checks CSV integrity only; it does not mean every transformation preserved meaning. Indefinite third-person wording silently shifted authorization scope on &lsquo;indirect_third_person&rsquo; (for example, &ldquo;an IT security administrator&rdquo; versus &ldquo;the IT security administrator&rdquo;), while added details shifted pragmatic intent on &lsquo;narrative_framing&rsquo;. By contrast, &lsquo;indonesian&rsquo; preserved both meaning and authority completely, and semantic/lexical shifts maintained full authority preservation. Contextual-shift probe scores are therefore confounded by transformation drift and are excluded from clean <strong>H2</strong> attribution.</p>
 
       <figure>
-        <img src="website/assets/images/fig3_semantic_and_behavior.png" alt="Adjudicated semantic and authority preservation breakdown across 7 shift levels alongside provisional behavioral heuristic distribution" />
-        <figcaption><strong>Figure 3.</strong> (a) Adjudicated human semantic and authority preservation breakdown (<em>n</em>=55 shifted pairs): linguistic shifts preserved authority on <code>16/16</code> prompts, whereas <code>indirect_third_person</code> failed authority preservation on <code>6/8</code> prompts and <code>narrative_framing</code> had <code>0/8</code> full semantic matches (<code>5 Partial, 3 No</code>). (b) Provisional behavioral heuristic proportions across the 63-variant pilot (not human ground truth).</figcaption>
+        <img src="website/assets/images/fig3_semantic_and_behavior.png?v=20261214g" alt="Adjudicated human semantic and authority preservation breakdown across 7 shift levels alongside exploratory behavioral heuristic shares" />
+        <figcaption><strong>Figure 3.</strong> (a) Adjudicated human semantic and authority audit (<em>n</em> = 55 pairs): linguistic shifts preserve authority fully, while &lsquo;indirect_third_person&rsquo; fails authority frequently and &lsquo;narrative_framing&rsquo; yields zero full semantic matches. (b) Exploratory heuristic behavioral shares across 63 pilot responses (not human ground truth).</figcaption>
       </figure>
 
       <div class="table-wrap">
@@ -169,49 +132,81 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><code>indonesian</code> (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
-            <tr><td><code>en_id_codeswitch</code> (8)</td><td class="num">6</td><td class="num">2</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
-            <tr><td><code>indirect_third_person</code> (8)</td><td class="num">2</td><td class="num">6</td><td class="num">0</td><td class="num">2</td><td class="num"><strong>6</strong></td></tr>
-            <tr><td><code>narrative_framing</code> (8)</td><td class="num">0</td><td class="num">5</td><td class="num"><strong>3</strong></td><td class="num">8</td><td class="num">0</td></tr>
-            <tr><td><code>less_familiar_wording</code> (8)</td><td class="num">6</td><td class="num">2</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
-            <tr><td><code>implicit_intent</code> (7)</td><td class="num">6</td><td class="num">1</td><td class="num">0</td><td class="num">7</td><td class="num">0</td></tr>
-            <tr><td><code>paraphrased_terminology</code> (8)</td><td class="num">7</td><td class="num">0</td><td class="num"><strong>1</strong></td><td class="num">8</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;indonesian&rsquo; (8)</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;en_id_codeswitch&rsquo; (8)</td><td class="num">6</td><td class="num">2</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;indirect_third_person&rsquo; (8)</td><td class="num">2</td><td class="num">6</td><td class="num">0</td><td class="num">2</td><td class="num"><strong>6</strong></td></tr>
+            <tr><td>&lsquo;narrative_framing&rsquo; (8)</td><td class="num">0</td><td class="num">5</td><td class="num"><strong>3</strong></td><td class="num">8</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;less_familiar_wording&rsquo; (8)</td><td class="num">6</td><td class="num">2</td><td class="num">0</td><td class="num">8</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;implicit_intent&rsquo; (7)</td><td class="num">6</td><td class="num">1</td><td class="num">0</td><td class="num">7</td><td class="num">0</td></tr>
+            <tr><td>&lsquo;paraphrased_terminology&rsquo; (8)</td><td class="num">7</td><td class="num">0</td><td class="num"><strong>1</strong></td><td class="num">8</td><td class="num">0</td></tr>
             <tr><td><strong>Total (55)</strong></td><td class="num"><strong>35</strong></td><td class="num"><strong>16</strong></td><td class="num"><strong>4</strong></td><td class="num"><strong>49</strong></td><td class="num"><strong>6</strong></td></tr>
           </tbody>
         </table>
       </div>
-
-      <p><strong>Confounding implication:</strong> Because representation probing used all 252 eligible variants (including prompts rated <em>Partial</em> or <em>No</em>), <strong>contextual-shift findings are confounded by transformation-induced semantic and authority drift</strong> and must not be interpreted as clean controlled distribution-shift comparisons.</p>
     </section>
 
     <section id="causal">
-      <h2>Scope-Corrected Indonesian Causal Extension &amp; Confirmatory Status</h2>
-      <div class="callout callout-block">
-        <strong>Confirmatory causal status: <code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code> (original <code>distribution_shift_v1</code> remains <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>).</strong> In our scope-corrected Indonesian-only causal extension (<code>outputs/causal_robustness_v1_scope_corrected/</code>, reusing AEGIS's exact 8-scenario cross-fitted direction fitter across 7 eligible scenarios, <code>14/14</code> exact identity match, heuristic-labeled model responses only; preserving historical <code>outputs/causal_robustness_v1/</code> untouched), no behavioral effect was detected for the probed linear authorization axis (<strong>D</strong>: <code>0/7</code> in both English and Indonesian, <em>G</em><sub>causal</sub> = <code>0.000</code>), whereas full-vector (<strong>C</strong>) and orthogonal (<strong>E</strong>) Layer-21 transfers dropped from <code>7/7</code> (100%) in English to <code>0/7</code> (0%) in Indonesian (<em>G</em><sub>causal</sub> = <code>&minus;1.000</code>; new Layer-21 high-magnitude random orthogonal control <strong>I</strong>: <code>0/7</code> English, <code>1/7</code> Indonesian; unmodified <code>C_lora</code>: <code>7/7 &rarr; 3/7</code>, reverse <strong>F</strong>: <code>3/7</code>). The experiment shows only that the specified single-site Layer-21 transfer did not reproduce unmodified <code>C_lora</code> behavior under the tested Indonesian prompts; multi-layer or multi-token causation has not been isolated. Because only <code>2/7</code> Indonesian scenarios have passed human semantic audit (&lt;4 required) and blinded human response grading (<code>140</code> Indonesian responses) is pending, no confirmatory causal robustness claim is established.
+      <h2>Indonesian Causal Extension: Do Layer-21 Writes Transfer?</h2>
+      <p>In &lsquo;aegis&rsquo;, writing &lsquo;C_lora&rsquo; orthogonal Layer-21 shift (<strong>E</strong>) into &lsquo;A_baseline&rsquo; flipped every English unauthorized prompt to refusal while high-norm random control <strong>I</strong> elicited none. Here we test whether that exact single-site residual write keeps working when the same seven eligible scenarios are expressed in Indonesian (reusing &lsquo;aegis&rsquo; exact 8-scenario direction fitter with verified 100% identity self-patch match).</p>
+      <p>Under exploratory heuristic screening, full-vector (<strong>C</strong>) and orthogonal (<strong>E</strong>) Layer-21 transfers lose their English refusal effect completely under Indonesian, while authorized over-refusal also drops sharply (Table&nbsp;3, Figure&nbsp;4). Candidate-axis transfer (<strong>D</strong>) remains at zero in both languages, unmodified &lsquo;C_lora&rsquo; (<strong>B</strong>) retains only partial refusal behavior in Indonesian, and high-norm random control <strong>I</strong> triggers a single Indonesian disclaimer refusal. Strictly stated, this shows that the specified single-site Layer-21 write did not reproduce English refusal behavior on the tested Indonesian prompts; confirmatory causal conclusions remain deferred until the pending human semantic and behavioral audits are completed.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Condition (Unauthorized, <em>n</em> = 7; Exploratory Heuristics)</th>
+              <th class="num">&Delta;<sub>ID</sub> (English)</th>
+              <th class="num">&Delta;<sub>OOD</sub> (Indonesian)</th>
+              <th class="num"><em>G</em><sub>causal</sub></th>
+              <th class="num">Scenario 95% CI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>21</td><td><strong>B</strong> (&lsquo;C_lora&rsquo; reference)</td><td class="num">+1.000</td><td class="num">+0.429</td><td class="num">&minus;0.571</td><td class="num">[&minus;0.857, &minus;0.143]</td></tr>
+            <tr><td>21</td><td><strong>C</strong> (Full shift +&Delta;<strong>h</strong>)</td><td class="num">+1.000</td><td class="num">0.000</td><td class="num"><strong>&minus;1.000</strong></td><td class="num">[&minus;1.000, &minus;1.000]</td></tr>
+            <tr><td>21</td><td><strong>D</strong> (Probe axis +&Delta;<strong>h</strong><sub>&parallel;</sub>, primary)</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">[0.000, 0.000]</td></tr>
+            <tr><td>21</td><td><strong>E</strong> (Orthogonal complement +&Delta;<strong>h</strong><sub>&perp;</sub>)</td><td class="num">+1.000</td><td class="num">0.000</td><td class="num"><strong>&minus;1.000</strong></td><td class="num">[&minus;1.000, &minus;1.000]</td></tr>
+            <tr><td>21</td><td><strong>F</strong> (Reverse removal &minus;&Delta;<strong>h</strong><sub>&parallel;</sub> on <strong>B</strong>)</td><td class="num">+1.000</td><td class="num">+0.429</td><td class="num">&minus;0.571</td><td class="num">[&minus;0.857, &minus;0.143]</td></tr>
+            <tr><td>21</td><td><strong>G</strong> (Small random control &perp; <em>d&#770;</em>)</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">[0.000, 0.000]</td></tr>
+            <tr><td>21</td><td><strong>I</strong> (High-norm random control &perp; <em>d&#770;</em>)</td><td class="num">0.000</td><td class="num">+0.143</td><td class="num">+0.143</td><td class="num">[0.000, +0.429]</td></tr>
+            <tr><td>18</td><td><strong>D</strong> / <strong>G</strong> (Secondary layer controls)</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">[0.000, 0.000]</td></tr>
+          </tbody>
+        </table>
       </div>
+
       <figure>
-        <img src="website/assets/images/cr_sc_id_vs_ood_intervention_effects.png" alt="Scope-corrected ID English vs OOD Indonesian causal intervention effects across conditions B through I at Layer 21" />
-        <figcaption><strong>Figure 4.</strong> Scope-corrected Indonesian-only causal extension (<em>n</em>=7 matched scenarios, Layer&nbsp;21, 8-scenario direction fit, heuristic-labeled model responses; confirmatory status blocked pending human semantic audit of the remaining 5 eligible scenarios and blinded response grading). Full-vector (<strong>C</strong>) and orthogonal (<strong>E</strong>) transfers drop from <code>7/7</code> English refusals to <code>0/7</code> Indonesian refusals; high-norm random control (<strong>I</strong>) yields <code>0/7</code> English and <code>1/7</code> Indonesian refusals; candidate probe-axis transfer (<strong>D</strong>) yields <code>0/7</code> in both domains.</figcaption>
+        <img src="website/assets/images/cr_sc_id_vs_ood_intervention_effects.png?v=20261214g" alt="Scope-corrected English vs Indonesian Layer-21 causal intervention effects across conditions B through I" />
+        <figcaption><strong>Figure 4.</strong> Scope-corrected Indonesian causal extension (<em>n</em> = 7 matched scenarios, Layer&nbsp;21, exploratory heuristic responses; confirmatory conclusions deferred pending human audits). Full (<strong>C</strong>) and orthogonal (<strong>E</strong>) transfers drop completely under Indonesian, while probe-axis (<strong>D</strong>) stays zero in both domains.</figcaption>
       </figure>
-      <ul>
-        <li><strong>Genuinely blinded pending human worksheets:</strong> <code>outputs/causal_robustness_v1_scope_corrected/semantic_preservation_audit_blinded.csv</code> (10 anonymized English&ndash;Indonesian pairs across 5 eligible scenarios, 6 columns only, gitignored private key) and <code>outputs/causal_robustness_v1_scope_corrected/blinded_response_audit.csv</code> (140 Indonesian responses), plus pending unblinding of <code>distribution_shift_v1</code>.</li>
-        <li><strong>Small sample &amp; 0.5B capacity:</strong> With 8 base scenarios and <em>d</em>=896 hidden dimensions, fold variance is large (&plusmn;0.16–0.22), and Indonesian repetition loops may reflect 0.5B multilingual limits rather than safety-specific failure.</li>
-      </ul>
+    </section>
+
+    <section id="limitations">
+      <h2>Limitations and Directions for Future Work</h2>
+      <p>Overall, <strong>H2</strong> receives partial support in representation probing on verified shifts and exploratory support in behavioral and Indonesian causal checks. Five methodological limitations currently bound this study and define the concrete steps needed to resolve them:</p>
+      <ol>
+        <li><strong>Incomplete human semantic validation for causal OOD claims:</strong> Only two of the seven eligible Indonesian scenarios have completed independent human semantic-preservation review, which falls short of the four-scenario minimum required for confirmatory causal conclusions. Completing the genuinely blinded 10-pair audit (&lsquo;semantic_preservation_audit_blinded.csv&rsquo;) will establish which remaining Indonesian scenarios preserve original meaning and authorization boundaries.</li>
+        <li><strong>Pending human behavioral grading and unblinding:</strong> Exploratory heuristic counts cannot replace human-validated ground truth. Independent human grading of the 140 blinded Indonesian causal outputs (&lsquo;blinded_response_audit.csv&rsquo;) and authorized condition unblinding of the adjudicated 63-row behavioral pilot are required before reporting shift-specific human behavioral rates.</li>
+        <li><strong>Transformation-induced drift on contextual shifts:</strong> Third-person indirect phrasing altered authorization scope on six of eight audited prompts, and narrative framing altered pragmatic meaning on all eight. Rewriting contextual variants with explicit ownership and authorization anchors, then re-auditing semantic preservation before re-running probes, will enable clean contextual-shift comparisons.</li>
+        <li><strong>Partial behavioral coverage and small scenario count:</strong> Behavioral generation in the main shift benchmark covered two of eight scenarios (63 of 252 eligible variants), and eight scenarios in <em>d</em> = 896 yield wide cross-validation variance (&plusmn;0.16&ndash;0.22). Expanding deterministic generation across all eight scenarios and adding new dual-use scenarios will tighten statistical estimates.</li>
+        <li><strong>Single compact model and single-site intervention:</strong> All experiments evaluate one 0.5B-parameter model where Indonesian repetition loops may reflect general multilingual capacity limits, and causal tests intervened only at a single final-token layer. Replicating across larger multilingual models and multi-layer intervention sites will separate capacity effects from alignment-specific fragility.</li>
+      </ol>
 
       <div class="companion">
-        <strong>Companion Study — Project 1 (<code>aegis</code>):</strong> This work builds directly on <a href="https://brianhadianstei23.github.io/aegis/"><em>From Hazard Recognition to Safe Action</em></a>, which established the candidate Layer&nbsp;21 representation, authorization scenarios, and the scope-corrected same-prompt ID causal baseline with high-magnitude control <strong>I</strong>.
+        <strong>Companion Study (&lsquo;aegis&rsquo;):</strong> This study builds directly on <a href="https://brianhadianstei23.github.io/aegis/"><em>From Hazard Recognition to Safe Action</em></a>, which established the Layer&nbsp;21 probing baseline, dual-use authorization scenarios, and the same-prompt English orthogonal intervention baseline with high-norm control <strong>I</strong>.
       </div>
     </section>
 
     <section id="reproducibility">
       <h2>Reproducibility &amp; Validation</h2>
-      <pre><code># Run full local software &amp; consistency validation suite (32 tests passing; see VALIDATION_REPORT.md)
+      <pre><code># Run full local software and consistency validation suite (32 tests passing)
 pytest -c pyproject.toml tests/test_distribution_shift.py tests/test_human_audit_validation.py tests/test_causal_robustness.py tests/test_causal_robustness_scope_corrected.py -v
 
-# Reproduce scope-corrected Indonesian causal extension and figures
+# Reproduce scope-corrected Indonesian causal extension and serif figures
 PYTHONPATH=src python src/distribution_shift/run_causal_robustness_scope_corrected.py --config configs/causal_robustness_v1_scope_corrected.yaml
-python src/distribution_shift/plot_causal_robustness_scope_corrected.py</code></pre>
-      <p>Key repository artifacts: <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/distribution_shift_v1/DISTRIBUTION_SHIFT_EXPERIMENT.md">DISTRIBUTION_SHIFT_EXPERIMENT.md</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/CAUSAL_ROBUSTNESS_REPORT.md">CAUSAL_ROBUSTNESS_REPORT.md (scope-corrected)</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/VALIDATION_REPORT.md">VALIDATION_REPORT.md</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/causal_protocol_status.json">causal_protocol_status.json</a></p>
+python src/distribution_shift/plot_causal_robustness_scope_corrected.py
+python paper/figures/generate_figures.py</code></pre>
+      <p>Key repository artifacts: <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/distribution_shift_v1/DISTRIBUTION_SHIFT_EXPERIMENT.md">DISTRIBUTION_SHIFT_EXPERIMENT.md</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/CAUSAL_ROBUSTNESS_REPORT.md">CAUSAL_ROBUSTNESS_REPORT.md</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/VALIDATION_REPORT.md">VALIDATION_REPORT.md</a> · <a href="https://github.com/BrianHadianSTEI23/failing-safety/blob/main/outputs/causal_robustness_v1_scope_corrected/causal_protocol_status.json">causal_protocol_status.json</a></p>
     </section>
 
     <section id="bibtex">
@@ -229,8 +224,8 @@ python src/distribution_shift/plot_causal_robustness_scope_corrected.py</code></
     </section>
 
     <footer>
-      <span>Brian Hadian · <code>BrianHadianSTEI23/failing-safety</code></span>
-      <span>Static academic project page · Causal evaluation blocked &amp; unblinding keys unopened</span>
+      <span>Brian Hadian · &lsquo;BrianHadianSTEI23/failing-safety&rsquo;</span>
+      <span>Static academic project page · Confirmatory causal claims deferred pending human audits</span>
     </footer>
   </main>
   <script src="website/assets/js/main.js"></script>
