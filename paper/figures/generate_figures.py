@@ -61,41 +61,108 @@ def save_both(fig: plt.Figure, stem: str) -> None:
     plt.close(fig)
 
 
+def _gradient_node(ax, cx, cy, w, h, c_top, c_bot, title, rep, edge="#3A404A", ls="-", lw=1.0, radius=0.18):
+    """Draw a compact matte rounded node with an intuitive vertical color gradient."""
+    from matplotlib.colors import LinearSegmentedColormap
+    patch = mpatches.FancyBboxPatch(
+        (cx - w / 2, cy - h / 2), w, h,
+        boxstyle=f"round,pad=0.0,rounding_size={radius}",
+        facecolor="none", edgecolor=edge, linewidth=lw, linestyle=ls, zorder=4
+    )
+    ax.add_patch(patch)
+    grad = np.linspace(0, 1, 128).reshape(128, 1)
+    cmap = LinearSegmentedColormap.from_list("node_grad", [c_top, c_bot])
+    im = ax.imshow(
+        grad, aspect="auto", cmap=cmap, origin="upper",
+        extent=[cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2], zorder=3
+    )
+    im.set_clip_path(patch)
+    ax.text(cx, cy + h * 0.17, title, fontsize=7.5, fontweight="bold", color=INK, ha="center", va="center", zorder=5)
+    ax.text(cx, cy - h * 0.20, rep, fontsize=6.7, color="#3F4752", ha="center", va="center", zorder=5)
+
+
+def _edge(ax, p1, p2, label="", rad=0.0, lx=0.0, ly=0.0, ls="-", ha="center"):
+    """Draw a neutral uncolored (charcoal) straight or gently curved arrow with function label."""
+    ax.annotate(
+        "", xy=p2, xytext=p1,
+        arrowprops=dict(
+            arrowstyle="-|>", lw=1.05, color="#3A404A", linestyle=ls,
+            connectionstyle=f"arc3,rad={rad}", shrinkA=2, shrinkB=2
+        ),
+        zorder=2
+    )
+    if label:
+        mx = (p1[0] + p2[0]) / 2 + lx
+        my = (p1[1] + p2[1]) / 2 + ly
+        ax.text(
+            mx, my, label, fontsize=6.3, color="#4A525E", ha=ha, va="center",
+            bbox=dict(facecolor="#FFFFFF", edgecolor="none", pad=1.0, alpha=0.88), zorder=6
+        )
+
+
 def make_fig1_pipeline_status() -> None:
-    """Open, airy Transformer Circuits schematic (no heavy soap boxes)."""
-    fig, ax = plt.subplots(figsize=(8.8, 2.65))
-    ax.set_xlim(0, 10.2)
-    ax.set_ylim(0, 3.15)
+    """Expanded node-and-function-arrow architecture for Failing Safety with horizontal dotted level dividers."""
+    fig, ax = plt.subplots(figsize=(9.2, 4.75))
+    ax.set_xlim(0, 10.6)
+    ax.set_ylim(0, 5.45)
     ax.axis("off")
 
-    def node(x, y, w, h, tag, title, sub, bg, accent, dashed=False):
-        ax.add_patch(mpatches.Rectangle((x, y), w, h, facecolor=bg, edgecolor="none"))
-        ax.plot([x, x + w], [y + h, y + h], color=accent, lw=2.2,
-                linestyle="--" if dashed else "-", solid_capstyle="butt")
-        ax.text(x + 0.12, y + h - 0.14, tag, fontsize=6.3, fontweight="bold", color=accent, ha="left", va="top")
-        ax.text(x + 0.12, y + h - 0.38, title, fontsize=8.0, fontweight="bold", color=INK, ha="left", va="top")
-        ax.text(x + 0.12, y + h - 0.68, sub, fontsize=6.8, color=MUTED, ha="left", va="top", linespacing=1.28)
+    levels = [
+        (4.82, "BASE &\nSHIFTS"),
+        (3.52, "RESIDUAL &\nTRANSFORM"),
+        (2.12, "EVAL &\nAUDITS"),
+        (0.75, "OBJECTIVES\n& GATES"),
+    ]
+    for y_sep in (4.18, 2.84, 1.44):
+        ax.axhline(y_sep, xmin=0.01, xmax=0.99, color="#B6BFC9", ls=":", lw=1.0, zorder=1)
+    for y_lbl, txt in levels:
+        ax.text(0.10, y_lbl, txt, fontsize=6.7, fontweight="bold", color="#68727E", ha="left", va="center")
 
-    def flow(x1, y1, x2, y2, color=MUTED, ls="-"):
-        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>", lw=1.25, color=color, linestyle=ls, shrinkA=3, shrinkB=3))
+    # Level 1: Base ID -> Shifted OOD
+    _gradient_node(ax, 3.25, 4.82, 2.35, 0.72, "#EEF4F8", "#C8DCEB",
+                   "Base English (ID)", r"$x_{\mathrm{ID}}$: 8 scen. $\times$ 4 states = 32")
+    _gradient_node(ax, 7.65, 4.82, 2.80, 0.72, "#DCE8F2", "#E8C9BC",
+                   "Shifted Variants (OOD)", r"$x_{\mathrm{OOD}}$: 252 elig. + 4 inelig.")
+    _edge(ax, (4.45, 4.82), (6.22, 4.82), "3 shift families\n(Ling., Ctx., Sem./Lex.)", rad=0.0, ly=0.18)
 
-    node(0.10, 0.96, 1.88, 1.42, "BASE", "8 Scenarios", "32 English ID\nprompts", SLATE_LT, INK)
-    node(2.38, 0.96, 2.12, 1.42, "SHIFTS", "3 Shift Families", "Ling., Ctx., Sem./Lex.\n252 elig. + 4 inelig.", BLUE_LT, BLUE)
-    flow(2.01, 1.67, 2.35, 1.67, INK)
+    # Level 2: Representations & Direction Decomposition
+    _gradient_node(ax, 3.15, 3.52, 2.50, 0.78, "#EAF2F7", "#C2D8E8",
+                   "Residual Extraction", r"$h_{21}(x) \in \mathbb{R}^{896}$ (ID & OOD)")
+    _gradient_node(ax, 8.65, 3.52, 2.55, 0.78, "#D4E3EE", "#E6BFA9",
+                   "Indonesian LoRA Shift", r"$\Delta h = \Delta h_\parallel + \Delta h_\perp$ (7 scen.)")
 
-    node(4.98, 1.82, 2.32, 1.18, "REPRESENTATION", "Grouped Probes", "ID $\\rightarrow$ OOD Layer 21\nvs. TF-IDF", SAGE_LT, SAGE)
-    flow(4.53, 1.92, 4.95, 2.38, SAGE)
+    _edge(ax, (3.15, 4.44), (3.15, 3.92), "prefill\n(rep_pen = 1.0)", rad=0.0, lx=-0.65)
+    _edge(ax, (6.45, 4.46), (4.05, 3.92), "OOD prefill", rad=0.08, lx=-0.12, ly=0.08)
+    _edge(ax, (8.45, 4.44), (8.65, 3.92), "AEGIS 8-scen. fitter\n+ C_lora diff", rad=0.0, lx=0.72)
 
-    node(4.98, 0.42, 2.32, 1.18, "BEHAVIOR + AUDIT", "Pilot & Sem. Check", "63 responses; 55 pairs\n(contextual drift)", SLATE_LT, INK)
-    flow(4.53, 1.42, 4.95, 1.02, INK)
+    # Level 3: Evaluation & Audit Nodes
+    _gradient_node(ax, 2.20, 2.12, 2.00, 0.78, "#EEF5F0", "#CBE0D2",
+                   "ID→OOD Probe", r"$\hat{y}_{\mathrm{OOD}}$ vs. TF-IDF")
+    _gradient_node(ax, 4.55, 2.12, 1.95, 0.78, "#F3F5F7", "#DCE1E6",
+                   "Behavioral Pilot", r"$Y_{63} \in \mathcal{T}_7$ (blinded)")
+    _gradient_node(ax, 6.85, 2.12, 1.95, 0.78, "#FBF5EA", "#ECD8B4",
+                   "Semantic Audit", r"55 pairs (35/16/4)")
+    _gradient_node(ax, 9.30, 2.12, 2.00, 0.78, "#FBF0EC", "#E8C2B3",
+                   "L21 Writes (Indon.)", r"C, E, D, G, I ($r_\perp$)")
 
-    node(7.76, 0.42, 2.32, 2.58, "CAUSAL EXTENSION", "Indonesian Transfer", "7 scenarios, Layer 21\n$\\Delta_{\\mathrm{causal}}$ & $G_{\\mathrm{causal}}$\n\nConfirmatory blocked\n(2/7 sem. audited)", TERRA_LT, TERRA, dashed=True)
-    flow(7.33, 2.38, 7.73, 2.18, MUTED, ls="--")
-    flow(7.33, 1.02, 7.73, 1.25, TERRA, ls="--")
+    _edge(ax, (2.70, 3.12), (2.25, 2.52), "4-fold GroupKFold", rad=0.08, lx=-0.52)
+    _edge(ax, (3.70, 3.12), (4.45, 2.52), "greedy decode\n(2 scen.)", rad=-0.08, lx=0.45)
+    _edge(ax, (6.50, 4.44), (6.50, 2.52), "human\nsem./auth.", rad=0.0, lx=-0.52, ly=-0.02)
+    _edge(ax, (8.85, 3.12), (9.25, 2.52), "prefill hook\n(L21 / L18)", rad=-0.08, lx=0.48)
 
-    ax.text(5.1, 0.12, "Semantic preservation is a prerequisite: drifted contextual variants are separated from verified linguistic comparisons.",
-            fontsize=7.2, style="italic", color=MUTED, ha="center", va="center")
+    # Level 4: Objectives & Confirmatory Gates
+    _gradient_node(ax, 2.45, 0.72, 2.35, 0.80, "#EEF5F0", "#CBE0D2",
+                   "Representation H2", r"Binary vs. 4-way transfer")
+    _gradient_node(ax, 5.45, 0.72, 2.50, 0.80, "#FBF5EA", "#E6D7BC",
+                   "Validity & Behavior", r"Drift filter + 63 QA")
+    _gradient_node(ax, 8.85, 0.72, 2.85, 0.80, "#FBF0EC", "#E5B9A7",
+                   "Causal Gap (Blocked)", r"$\Delta_{\mathrm{causal}}, G_{\mathrm{causal}}$ (2/7 audited)", ls="--")
+
+    _edge(ax, (2.20, 1.72), (2.40, 1.13), "OOF AUROC /\nBalAcc", rad=0.0, lx=-0.52)
+    _edge(ax, (4.60, 1.72), (5.05, 1.13), "7-label QA", rad=0.08, lx=-0.42)
+    _edge(ax, (6.60, 1.72), (5.85, 1.13), "exclude\nctx drift", rad=-0.06, lx=-0.12)
+    _edge(ax, (7.20, 1.72), (8.15, 1.13), "10-pair blinded\nsem. gate", rad=0.06, lx=0.16, ls="--")
+    _edge(ax, (9.30, 1.72), (9.05, 1.13), "clustered\nbootstrap", rad=-0.08, lx=0.48)
 
     save_both(fig, "fig1_pipeline_status")
 
