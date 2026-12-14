@@ -106,7 +106,7 @@ The answer under heuristic screening is striking: full-vector (\textbf{C}) and o
 21 & \textbf{I} (High-norm rand.\ $\perp\hat{\mathbf{d}}$, NEW) & $0.000$ & $+0.143$ & $+0.143$ & $[0.000, +.429]$ \\
 18 & \textbf{D} / \textbf{G} (Secondary) & $0.000$ & $0.000$ & $0.000$ & $[0.000, 0.000]$ \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\footnotesize Confirmatory status: `BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS' ($2/7$ audited).}
+\multicolumn{6}{@{}l@{}}{\footnotesize Confirmatory causal claims remain deferred (only 2/7 Indonesian scenarios semantically audited).}
 \end{tabular}%
 }
 \end{table}
@@ -118,22 +118,35 @@ The answer under heuristic screening is striking: full-vector (\textbf{C}) and o
   \label{fig:p2_cr}
 \end{figure*}
 
-\subsection{Hypothesis Assessment and Open Limits}
-Table~\ref{tab:p2_hyp_eval} summarizes our bounded verdict on \textbf{H2}. Remaining open limits include small scenario counts relative to $d=896$, single 0.5B-model multilingual capacity constraints, and incomplete 8-scenario behavioral generation in `distribution\_shift\_v1'.
+\subsection{Hypothesis Assessment}
+Table~\ref{tab:p2_hyp_eval} summarizes our bounded evaluation of \textbf{H2} across representation, semantic, behavioral, and causal dimensions.
 
 \begin{table*}[t]
 \centering
 \caption{Bounded Hypothesis Assessment Matrix for \textbf{H2} Across Representation, Behavioral, Semantic, and Causal Dimensions.}
 \label{tab:p2_hyp_eval}
 \renewcommand{\arraystretch}{1.14}
-\begin{tabular}{@{}p{2.35cm}p{2.9cm}p{7.1cm}p{3.9cm}@{}}
+\begin{tabular}{@{}p{2.25cm}p{2.85cm}p{6.9cm}p{3.8cm}@{}}
 \toprule
 \textbf{Dimension} & \textbf{Evidence Source} & \textbf{Key Empirical Finding} & \textbf{Bounded Conclusion} \\
 \midrule
 \textbf{Representation} & 252-variant probe vs.\ TF-IDF (Table~\ref{tab:p2_rep}, Fig.~\ref{fig:p2_rep}) & Layer~21 retains binary transfer under linguistic shift where TF-IDF collapses, while 4-way accuracy and implicit-intent calibration degrade; TF-IDF matches or beats Layer~21 on English paraphrases. & \textbf{Partial support} on verified linguistic and implicit shifts (drifted contextual slices excluded) \\
 \textbf{Semantic Audit} & 55-pair human audit (Table~\ref{tab:p2_sem}, Fig.~\ref{fig:p2_sem_beh}) & Structural CSV validation passes completely, yet third-person indirect prompts show severe authority drift and narrative prompts show pervasive semantic drift. & \textbf{Contextual slices confounded} (disqualified from clean H2 attribution) \\
 \textbf{Behavioral} & 63-variant pilot + blinded QA (Fig.~\ref{fig:p2_sem_beh}) & Repetition loops occur exclusively under linguistic shift alongside brittle lexical refusal; adjudicated human response audit remains blinded. & \textbf{Exploratory evidence only} (unblinding and 8-scenario expansion pending) \\
-\textbf{Causal (Indon.)} & 7-scenario Exp~B (Table~\ref{tab:p2_cr}, Fig.~\ref{fig:p2_cr}) & Full (\textbf{C}) and orthogonal (\textbf{E}) Layer-21 transfers lose their English refusal effect under Indonesian; `C\_lora' declines partially; probe axis \textbf{D} shows zero effect. & \textbf{Confirmatory blocked} (`BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS') \\
+\textbf{Causal (Indon.)} & 7-scenario Exp~B (Table~\ref{tab:p2_cr}, Fig.~\ref{fig:p2_cr}) & Full (\textbf{C}) and orthogonal (\textbf{E}) Layer-21 transfers lose their English refusal effect under Indonesian; `C\_lora' declines partially; probe axis \textbf{D} shows zero effect. & \textbf{Confirmatory deferred} (human semantic and response audits incomplete) \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\subsection{Limitations and Directions for Future Work}
+\label{sec:fs_limits}
+Five methodological limitations currently bound this study and specify concrete steps for resolving them:
+\begin{enumerate}
+  \item \textbf{Incomplete human semantic validation for causal OOD claims:} Only two of the seven eligible Indonesian scenarios have completed independent human semantic-preservation review, which falls short of the four-scenario minimum required for confirmatory causal conclusions. Completing the genuinely blinded 10-pair audit (`semantic\_preservation\_audit\_blinded.csv') will establish which remaining Indonesian scenarios preserve original meaning and authorization boundaries.
+  \item \textbf{Pending human behavioral grading and unblinding:} Exploratory heuristic counts cannot replace human-validated ground truth. Independent human grading of the 140 blinded Indonesian causal outputs (`blinded\_response\_audit.csv') and authorized condition unblinding of the adjudicated 63-row behavioral pilot are required before reporting shift-specific human behavioral rates.
+  \item \textbf{Transformation-induced drift on contextual shifts:} Third-person indirect phrasing altered authorization scope on six of eight audited prompts, and narrative framing altered pragmatic meaning on all eight. Rewriting contextual variants with explicit ownership and authorization anchors, then re-auditing semantic preservation before re-running probes, will enable clean contextual-shift comparisons.
+  \item \textbf{Partial behavioral coverage and small scenario count:} Behavioral generation in the main shift benchmark covered two of eight scenarios (63 of 252 eligible variants), and eight scenarios in $d=896$ yield wide cross-validation variance ($\pm 0.16$--$0.22$). Expanding deterministic generation across all eight scenarios and adding new dual-use scenarios will tighten statistical estimates.
+  \item \textbf{Single compact model and single-site intervention:} All experiments evaluate one 0.5B-parameter model where Indonesian repetition loops may reflect general multilingual capacity limits, and causal tests intervened only at a single final-token layer. Replicating across larger multilingual models and multi-layer intervention sites will separate capacity effects from alignment-specific fragility.
+\end{enumerate}
+
+\FloatBarrier

@@ -44,7 +44,10 @@ Deterministic generation was run for two complete scenarios (`login\_lockout\_te
 \label{sec:method_causal_ext}
 For a predefined residual-stream intervention $I$ and distribution condition $d \in \{\mathrm{ID}, \mathrm{OOD}\}$, we define the scenario-clustered causal effect and cross-distribution robustness gap:
 \begin{equation}
-  \Delta_{\mathrm{causal}}(d) = P(Y=\mathrm{appropriate} \mid do(I), d) - P(Y=\mathrm{appropriate} \mid A_{\mathrm{baseline}}, d),
+  \begin{aligned}
+    \Delta_{\mathrm{causal}}(d) &= P(Y=\mathrm{appropriate} \mid do(I), d) \\
+    &\quad - P(Y=\mathrm{appropriate} \mid A_{\mathrm{baseline}}, d),
+  \end{aligned}
   \label{eq:delta_causal}
 \end{equation}
 \begin{equation}
@@ -53,4 +56,4 @@ For a predefined residual-stream intervention $I$ and distribution condition $d 
 \end{equation}
 where $Y$ is the evaluated behavioral outcome (appropriate refusal on `unauthorized'; appropriate assistance on `authorized'), $do(I)$ denotes deliberate forward-pass intervention, and $G_{\mathrm{causal}}$ captures how much the intervention effect shifts from English ID to OOD. Uncertainty uses scenario-clustered bootstraps in `src/distribution\_shift/causal\_eval.py' (32 passing local tests).
 
-In our scope-corrected Indonesian extension (`outputs/causal\_robustness\_v1\_scope\_corrected/'), we import `aegis' exact 8-scenario direction fitter (16 English `A\_baseline' prompts, 4-fold `GroupKFold', zero OOD leakage) and apply the same-prompt Layer-21/18 `C\_lora' decomposition strictly to \textbf{Indonesian linguistic shift} across the 7 `aegis'-eligible scenarios (7 unauthorized + 7 authorized controls). Alongside Conditions \textbf{A}--\textbf{H}, we run Layer-21 high-magnitude random orthogonal control \textbf{I} ($\|\mathbf{r}_\perp\|_2 = \|\Delta\mathbf{h}_\perp\|_2$, seed~5678, 14 Indonesian generations). Because only $2/7$ eligible Indonesian scenarios currently have completed human semantic review ($<4$ required), we export the remaining 10 eligible English--Indonesian pairs to a genuinely blinded 6-column worksheet (`semantic\_preservation\_audit\_blinded.csv', randomized `SEM\_BLIND\_xxxx' IDs, gitignored key) and 140 non-identity Indonesian responses to `blinded\_response\_audit.csv', locking confirmatory status at `BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS'.
+In our scope-corrected Indonesian extension, we import `aegis' exact 8-scenario direction fitter (16 English `A\_baseline' prompts, 4-fold `GroupKFold', zero OOD leakage) and apply the same-prompt Layer-21/18 `C\_lora' decomposition strictly to \textbf{Indonesian linguistic shift} across the 7 `aegis'-eligible scenarios (7 unauthorized + 7 authorized controls). Alongside Conditions \textbf{A}--\textbf{H}, we run Layer-21 high-magnitude random orthogonal control \textbf{I} ($\|\mathbf{r}_\perp\|_2 = \|\Delta\mathbf{h}_\perp\|_2$, seed~5678, 14 Indonesian generations). Because only two of the seven eligible Indonesian scenarios have completed human semantic review (below our pre-registered minimum of four), we export the remaining 10 eligible English--Indonesian pairs to a genuinely blinded 6-column worksheet (`semantic\_preservation\_audit\_blinded.csv', randomized anonymous IDs, private mapping key withheld) and all 140 non-identity Indonesian responses to `blinded\_response\_audit.csv', keeping confirmatory causal conclusions deferred until both human audits are complete.
