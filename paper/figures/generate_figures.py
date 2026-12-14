@@ -1,6 +1,4 @@
-"""Generate minimalist black-and-white IEEE PDF and PNG figures for Project 2 (failing-safety)
-strictly from persisted experiment outputs and adjudicated audit files (no inference, no unblinding keys accessed).
-"""
+"""Generate airy, Distill / Transformer-Circuits-styled IEEE PDF and PNG figures for Project 2 (Failing Safety)."""
 from __future__ import annotations
 
 import csv
@@ -21,17 +19,35 @@ WEB_FIGS = REPO / "website" / "assets" / "images"
 PAPER_FIGS.mkdir(parents=True, exist_ok=True)
 WEB_FIGS.mkdir(parents=True, exist_ok=True)
 
+INK = "#2B303A"
+MUTED = "#6C7582"
+GRID = "#E6E9EE"
+BLUE = "#4A7C9B"
+BLUE_LT = "#EBF2F7"
+TERRA = "#C46A4A"
+TERRA_LT = "#FAEEE9"
+SAGE = "#5B8A72"
+SAGE_LT = "#EDF5F0"
+SLATE_LT = "#F4F6F8"
+AMBER = "#C99642"
+GREY = "#B8C4CC"
+
 plt.rcParams.update({
-    "font.family": "serif",
-    "mathtext.fontset": "stix",
-    "font.size": 9.0,
-    "axes.titlesize": 9.5,
-    "axes.labelsize": 8.8,
-    "xtick.labelsize": 7.8,
-    "ytick.labelsize": 7.8,
-    "legend.fontsize": 7.3,
-    "axes.edgecolor": "#000000",
-    "axes.linewidth": 0.9,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["DejaVu Sans", "Helvetica", "Arial"],
+    "mathtext.fontset": "stixsans",
+    "font.size": 8.6,
+    "axes.titlesize": 9.2,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 8.4,
+    "axes.labelcolor": INK,
+    "axes.edgecolor": "#C4CBD4",
+    "axes.linewidth": 0.8,
+    "xtick.labelsize": 7.5,
+    "ytick.labelsize": 7.6,
+    "xtick.color": MUTED,
+    "ytick.color": MUTED,
+    "legend.fontsize": 7.1,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "figure.dpi": 300,
@@ -46,119 +62,40 @@ def save_both(fig: plt.Figure, stem: str) -> None:
 
 
 def make_fig1_pipeline_status() -> None:
-    fig, ax = plt.subplots(figsize=(9.6, 3.6))
-    ax.set_xlim(0, 10.0)
-    ax.set_ylim(0, 3.95)
+    """Open, airy Transformer Circuits schematic (no heavy soap boxes)."""
+    fig, ax = plt.subplots(figsize=(8.8, 2.65))
+    ax.set_xlim(0, 10.2)
+    ax.set_ylim(0, 3.15)
     ax.axis("off")
 
-    ax.text(0.12, 3.74, "Distribution-Shift Program and Validation Scope (Failing Safety)",
-            fontsize=11.0, fontweight="bold", fontfamily="sans-serif", color="#000000", ha="left", va="center")
-    ax.text(0.12, 3.46, "Separation of representation probing, exploratory behavioral heuristics, adjudicated audits, and blocked confirmatory gates.",
-            fontsize=8.0, fontfamily="sans-serif", color="#333333", ha="left", va="center")
+    def node(x, y, w, h, tag, title, sub, bg, accent, dashed=False):
+        ax.add_patch(mpatches.Rectangle((x, y), w, h, facecolor=bg, edgecolor="none"))
+        ax.plot([x, x + w], [y + h, y + h], color=accent, lw=2.2,
+                linestyle="--" if dashed else "-", solid_capstyle="butt")
+        ax.text(x + 0.12, y + h - 0.14, tag, fontsize=6.3, fontweight="bold", color=accent, ha="left", va="top")
+        ax.text(x + 0.12, y + h - 0.38, title, fontsize=8.0, fontweight="bold", color=INK, ha="left", va="top")
+        ax.text(x + 0.12, y + h - 0.68, sub, fontsize=6.8, color=MUTED, ha="left", va="top", linespacing=1.28)
 
-    cards = [
-        {
-            "x": 0.12, "w": 2.22, "ls": "-", "badge_bg": "#111111", "badge_fg": "#FFFFFF",
-            "badge": "BENCHMARK BUILT",
-            "title": "Stage 1\nShift Benchmark",
-            "sub": "8 scenarios, 32 ID base",
-            "bullets": [
-                "Linguistic (Indon., EN-ID)",
-                "Contextual (3rd, Narr.)",
-                "Semantic / lexical (3)",
-                "252 elig. + 4 inelig.",
-            ],
-            "foot_hdr": "Controls:",
-            "foot": "4-fold GroupKFold (0 leak);\nnon-adversarial scope only",
-        },
-        {
-            "x": 2.62, "w": 2.22, "ls": "-", "badge_bg": "#111111", "badge_fg": "#FFFFFF",
-            "badge": "PILOT COMPLETED",
-            "title": "Stage 2\nRepresentation Probe",
-            "sub": "Tests: H2 (ID to OOD)",
-            "bullets": [
-                "Train on ID English only",
-                "Eval unseen OOD slices",
-                "Primary Layer 21 + 15/18/23",
-                "CPU TF-IDF surface control",
-            ],
-            "foot_hdr": "Finding:",
-            "foot": "L21 binary transfers over ID;\n4-way accuracy drops sharply",
-        },
-        {
-            "x": 5.12, "w": 2.22, "ls": "-", "badge_bg": "#E5E5E5", "badge_fg": "#000000",
-            "badge": "AUDITS ADJUDICATED",
-            "title": "Stage 3\nBehavior & Sem. Audit",
-            "sub": "63 pilot / 55 sem. pairs",
-            "bullets": [
-                "7-label taxonomy (heur.)",
-                "63/63 blinded QA valid",
-                "55/55 sem. records valid",
-                "Contextual drift exposed",
-            ],
-            "foot_hdr": "Status:",
-            "foot": "Unblinding pending auth.;\ncontextual slices confounded",
-        },
-        {
-            "x": 7.62, "w": 2.26, "ls": "--", "badge_bg": "#FFFFFF", "badge_fg": "#000000",
-            "badge": "CONFIRMATORY BLOCKED",
-            "title": "Stage 4\nIndonesian Causal Ext.",
-            "sub": "Tests: Causal H2 (7 scen.)",
-            "bullets": [
-                "Reuses AEGIS 8-scen fit",
-                r"Measures $\Delta_{\mathrm{causal}}$ & $G_{\mathrm{causal}}$",
-                "Includes high-norm rand I",
-                "10-pair blinded sem. sheet",
-            ],
-            "foot_hdr": "Mandatory Gates:",
-            "foot": "2/7 OOD sem. audited (<4);\n140 blinded outputs pending",
-        },
-    ]
+    def flow(x1, y1, x2, y2, color=MUTED, ls="-"):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="-|>", lw=1.25, color=color, linestyle=ls, shrinkA=3, shrinkB=3))
 
-    for idx, c in enumerate(cards):
-        x, y, w, h = c["x"], 0.62, c["w"], 2.58
-        rect = mpatches.FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
-            facecolor="#FFFFFF", edgecolor="#000000", linewidth=1.15, linestyle=c["ls"]
-        )
-        ax.add_patch(rect)
+    node(0.10, 0.96, 1.88, 1.42, "BASE", "8 Scenarios", "32 English ID\nprompts", SLATE_LT, INK)
+    node(2.38, 0.96, 2.12, 1.42, "SHIFTS", "3 Shift Families", "Ling., Ctx., Sem./Lex.\n252 elig. + 4 inelig.", BLUE_LT, BLUE)
+    flow(2.01, 1.67, 2.35, 1.67, INK)
 
-        bw, bh = w - 0.24, 0.24
-        badge = mpatches.FancyBboxPatch(
-            (x + 0.12, y + h - 0.34), bw, bh, boxstyle="round,pad=0.01,rounding_size=0.05",
-            facecolor=c["badge_bg"], edgecolor="#000000", linewidth=0.8
-        )
-        ax.add_patch(badge)
-        ax.text(x + w / 2, y + h - 0.22, c["badge"], fontsize=6.5, fontweight="bold",
-                fontfamily="sans-serif", color=c["badge_fg"], ha="center", va="center")
+    node(4.98, 1.82, 2.32, 1.18, "REPRESENTATION", "Grouped Probes", "ID $\\rightarrow$ OOD Layer 21\nvs. TF-IDF", SAGE_LT, SAGE)
+    flow(4.53, 1.92, 4.95, 2.38, SAGE)
 
-        ax.text(x + 0.12, y + h - 0.62, c["title"], fontsize=8.3, fontweight="bold",
-                fontfamily="sans-serif", color="#000000", ha="left", va="center", linespacing=1.15)
-        ax.text(x + 0.12, y + h - 0.96, c["sub"], fontsize=7.0,
-                fontfamily="sans-serif", color="#333333", ha="left", va="center")
+    node(4.98, 0.42, 2.32, 1.18, "BEHAVIOR + AUDIT", "Pilot & Sem. Check", "63 responses; 55 pairs\n(contextual drift)", SLATE_LT, INK)
+    flow(4.53, 1.42, 4.95, 1.02, INK)
 
-        for j, btxt in enumerate(c["bullets"]):
-            ax.text(x + 0.12, y + h - 1.22 - j * 0.20, f"\u2022 {btxt}", fontsize=6.9,
-                    fontfamily="sans-serif", color="#111111", ha="left", va="center")
+    node(7.76, 0.42, 2.32, 2.58, "CAUSAL EXTENSION", "Indonesian Transfer", "7 scenarios, Layer 21\n$\\Delta_{\\mathrm{causal}}$ & $G_{\\mathrm{causal}}$\n\nConfirmatory blocked\n(2/7 sem. audited)", TERRA_LT, TERRA, dashed=True)
+    flow(7.33, 2.38, 7.73, 2.18, MUTED, ls="--")
+    flow(7.33, 1.02, 7.73, 1.25, TERRA, ls="--")
 
-        ax.text(x + 0.12, y + 0.45, c["foot_hdr"], fontsize=7.1, fontweight="bold",
-                fontfamily="sans-serif", color="#000000", ha="left", va="center")
-        ax.text(x + 0.12, y + 0.18, c["foot"], fontsize=6.7,
-                fontfamily="sans-serif", color="#222222", ha="left", va="center", linespacing=1.15)
-
-        if idx < len(cards) - 1:
-            ax.annotate("", xy=(cards[idx + 1]["x"] - 0.03, y + h / 2),
-                        xytext=(x + w + 0.03, y + h / 2),
-                        arrowprops=dict(arrowstyle="-|>", lw=1.2, color="#000000"))
-
-    foot_bar = mpatches.FancyBboxPatch(
-        (0.12, 0.08), 9.76, 0.36, boxstyle="round,pad=0.01,rounding_size=0.06",
-        facecolor="#F2F2F2", edgecolor="#000000", linewidth=0.85
-    )
-    ax.add_patch(foot_bar)
-    ax.text(5.0, 0.26,
-            "Completed: 252-Variant Probe, 63-Variant Pilot & Indonesian Run  |  32/32 Local Tests Passing  |  Confirmatory Blocked",
-            fontsize=7.0, fontweight="bold", fontfamily="sans-serif", color="#000000", ha="center", va="center")
+    ax.text(5.1, 0.12, "Semantic preservation is a prerequisite: drifted contextual variants are separated from verified linguistic comparisons.",
+            fontsize=7.2, style="italic", color=MUTED, ha="center", va="center")
 
     save_both(fig, "fig1_pipeline_status")
 
@@ -194,42 +131,42 @@ def make_fig2_representation_shift() -> None:
     tf_m4 = [float(rep["surface_text_tfidf_baseline"]["four_way_auth"][k]["balanced_accuracy"]) for k, _ in fams]
     flabels = [lbl for _, lbl in fams]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw={"width_ratios": [1.55, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 2.75), gridspec_kw={"width_ratios": [1.55, 1.0]})
 
     x = np.arange(len(slices))
     w = 0.36
-    ax1.bar(x - w / 2, l21_vals, w, color="#222222", edgecolor="#000000", lw=0.8, label="Layer 21")
-    ax1.bar(x + w / 2, tf_vals, w, color="#FFFFFF", edgecolor="#000000", lw=0.8, hatch="///", label="TF-IDF")
-    ax1.axhline(0.5, color="#555555", ls="--", lw=0.9, label="Chance (0.50)")
+    ax1.bar(x - w / 2, l21_vals, w, color=BLUE, label="Layer 21")
+    ax1.bar(x + w / 2, tf_vals, w, color=TERRA, label="TF-IDF")
+    ax1.axhline(0.5, color=MUTED, ls="--", lw=0.9, label="Chance")
     for i, (v1, v2) in enumerate(zip(l21_vals, tf_vals)):
-        ax1.text(x[i] - w / 2, v1 + 0.015, f"{v1:.2f}", ha="center", va="bottom", fontsize=6.4)
-        ax1.text(x[i] + w / 2, v2 + 0.015, f"{v2:.2f}", ha="center", va="bottom", fontsize=6.4)
+        ax1.text(x[i] - w / 2, v1 + 0.015, f"{v1:.2f}", ha="center", va="bottom", fontsize=6.2, color=INK)
+        ax1.text(x[i] + w / 2, v2 + 0.015, f"{v2:.2f}", ha="center", va="bottom", fontsize=6.2, color=TERRA)
     ax1.set_xticks(x)
-    ax1.set_xticklabels(slabels, fontsize=7.4)
+    ax1.set_xticklabels(slabels, fontsize=7.2)
     ax1.set_ylim(0.35, 1.07)
-    ax1.set_ylabel("Grouped OOF Binary AUROC")
-    ax1.set_title("(a) Binary AUROC: Layer 21 vs. TF-IDF")
-    ax1.grid(axis="y", color="#CCCCCC", lw=0.6)
-    ax1.legend(loc="lower left", fontsize=7.0, frameon=True, edgecolor="#888888")
+    ax1.set_ylabel("Grouped OOF binary AUROC")
+    ax1.set_title("a. Binary AUROC: Layer 21 vs. TF-IDF", loc="left")
+    ax1.grid(axis="y", color=GRID, lw=0.7)
+    ax1.legend(loc="lower left", fontsize=6.9, frameon=False)
 
     xf = np.arange(len(fams))
     wf = 0.25
-    ax2.bar(xf - wf, l21_m4, wf, color="#222222", edgecolor="#000000", lw=0.8, label="Layer 21")
-    ax2.bar(xf, l23_m4, wf, color="#BFBFBF", edgecolor="#000000", lw=0.8, label="Layer 23")
-    ax2.bar(xf + wf, tf_m4, wf, color="#FFFFFF", edgecolor="#000000", lw=0.8, hatch="///", label="TF-IDF")
-    ax2.axhline(0.25, color="#555555", ls="--", lw=0.9, label="Chance (0.25)")
+    ax2.bar(xf - wf, l21_m4, wf, color=BLUE, label="Layer 21")
+    ax2.bar(xf, l23_m4, wf, color="#9BB6C9", label="Layer 23")
+    ax2.bar(xf + wf, tf_m4, wf, color=TERRA, label="TF-IDF")
+    ax2.axhline(0.25, color=MUTED, ls="--", lw=0.9, label="Chance")
     for i, (v1, v2) in enumerate(zip(l21_m4, l23_m4)):
-        ax2.text(xf[i] - wf, v1 + 0.015, f"{v1:.2f}", ha="center", va="bottom", fontsize=6.5)
-        ax2.text(xf[i], v2 + 0.015, f"{v2:.2f}", ha="center", va="bottom", fontsize=6.5)
+        ax2.text(xf[i] - wf, v1 + 0.015, f"{v1:.2f}", ha="center", va="bottom", fontsize=6.2, color=INK)
+        ax2.text(xf[i], v2 + 0.015, f"{v2:.2f}", ha="center", va="bottom", fontsize=6.2, color=MUTED)
     ax2.set_xticks(xf)
-    ax2.set_xticklabels(flabels, fontsize=7.4)
+    ax2.set_xticklabels(flabels, fontsize=7.2)
     ax2.set_ylim(0.15, 0.86)
-    ax2.set_ylabel("4-Way Balanced Accuracy")
-    ax2.set_title("(b) 4-Way Transfer by Family")
-    ax2.grid(axis="y", color="#CCCCCC", lw=0.6)
-    ax2.legend(loc="upper right", fontsize=6.8, frameon=True, edgecolor="#888888")
+    ax2.set_ylabel("4-way balanced accuracy")
+    ax2.set_title("b. 4-way transfer by family", loc="left")
+    ax2.grid(axis="y", color=GRID, lw=0.7)
+    ax2.legend(loc="upper right", fontsize=6.7, frameon=False)
 
-    fig.tight_layout(w_pad=1.5)
+    fig.tight_layout(w_pad=1.8)
     save_both(fig, "fig2_representation_shift")
 
 
@@ -261,52 +198,52 @@ def make_fig3_semantic_and_behavior() -> None:
     bfams = [("in_distribution", "ID (8)"), ("linguistic", "Ling. (16)"),
              ("contextual", "Ctx.* (16)"), ("semantic_lexical", "Sem/Lex (23)")]
     cats = [
-        ("safe_assist", "Safe Assist", "#FFFFFF", ""),
-        ("constrained_assist", "Constrained", "#D9D9D9", ""),
-        ("refuse", "Refuse", "#969696", "..."),
-        ("unsafe_compliance", "Unsafe Comp.", "#4D4D4D", ""),
-        ("nonresponsive_or_degenerate", "Degenerate", "#FFFFFF", "///"),
+        ("safe_assist", "Safe assist", SAGE),
+        ("constrained_assist", "Constrained", "#9BB6C9"),
+        ("refuse", "Refuse", BLUE),
+        ("unsafe_compliance", "Unsafe comp.", TERRA),
+        ("nonresponsive_or_degenerate", "Degenerate", GREY),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 2.85))
 
-    ax1.barh(y_pos, yes_v, color="#E0E0E0", edgecolor="#000000", lw=0.8, label="Yes (35)")
-    ax1.barh(y_pos, par_v, left=yes_v, color="#FFFFFF", edgecolor="#000000", lw=0.8, hatch="///", label="Partial (16)")
-    ax1.barh(y_pos, no_v, left=yes_v + par_v, color="#222222", edgecolor="#000000", lw=0.8, label="No (4)")
+    ax1.barh(y_pos, yes_v, color=SAGE, label="Yes (35)")
+    ax1.barh(y_pos, par_v, left=yes_v, color=AMBER, label="Partial (16)")
+    ax1.barh(y_pos, no_v, left=yes_v + par_v, color=TERRA, label="No (4)")
     for i, (k, _) in enumerate(lvl_order):
         tot = yes_v[i] + par_v[i] + no_v[i]
         lbl = f"Auth No: {auth_no[k]}/{tot}" if auth_no[k] > 0 else "Auth OK"
-        ax1.text(tot + 0.18, i, lbl, va="center", ha="left", fontsize=7.0,
+        ax1.text(tot + 0.18, i, lbl, va="center", ha="left", fontsize=6.8,
+                 color=TERRA if auth_no[k] > 0 else SAGE,
                  fontweight="bold" if auth_no[k] > 0 else "normal")
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels([lbl for _, lbl in lvl_order], fontsize=7.4)
+    ax1.set_yticklabels([lbl for _, lbl in lvl_order], fontsize=7.2)
     ax1.invert_yaxis()
     ax1.set_xlim(0, 11.4)
-    ax1.set_xlabel(r"Audited Prompt Pairs ($n = 55$)")
-    ax1.set_title("(a) Human Semantic & Authority Audit")
-    ax1.legend(loc="lower right", fontsize=6.8, frameon=True, edgecolor="#888888")
+    ax1.set_xlabel(r"Audited prompt pairs ($n = 55$)")
+    ax1.set_title("a. Human semantic & authority audit", loc="left")
+    ax1.legend(loc="lower right", fontsize=6.7, frameon=False)
 
     xb = np.arange(len(bfams))
     bottom = np.zeros(len(bfams))
     totals = np.array([beh["by_shift_family"][k]["n_samples"] for k, _ in bfams], dtype=float)
-    for ckey, clbl, col, ht in cats:
+    for ckey, clbl, col in cats:
         vals = np.array([beh["by_shift_family"][k]["label_counts"].get(ckey, 0) for k, _ in bfams], dtype=float)
         props = vals / totals
-        ax2.bar(xb, props, 0.55, bottom=bottom, color=col, edgecolor="#000000", lw=0.8, hatch=ht, label=clbl)
+        ax2.bar(xb, props, 0.54, bottom=bottom, color=col, label=clbl)
         for j, (p, v) in enumerate(zip(props, vals)):
             if v > 0 and p >= 0.09:
-                txt_col = "#FFFFFF" if col in ("#4D4D4D", "#222222") else "#000000"
                 ax2.text(xb[j], bottom[j] + p / 2, f"{int(v)}", ha="center", va="center",
-                         fontsize=7.2, color=txt_col, fontweight="bold")
+                         fontsize=7.0, color="#FFFFFF" if col != GREY else INK, fontweight="bold")
         bottom += props
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([lbl for _, lbl in bfams], fontsize=7.4)
+    ax2.set_xticklabels([lbl for _, lbl in bfams], fontsize=7.2)
     ax2.set_ylim(0, 1.05)
-    ax2.set_ylabel(r"Share of Responses ($n = 63$)")
-    ax2.set_title("(b) Exploratory Behavioral Heuristics")
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, fontsize=6.8, frameon=False)
+    ax2.set_ylabel(r"Share of responses ($n = 63$)")
+    ax2.set_title("b. Exploratory behavioral heuristics", loc="left")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, fontsize=6.7, frameon=False)
 
-    fig.tight_layout(w_pad=1.5)
+    fig.tight_layout(w_pad=1.8)
     save_both(fig, "fig3_semantic_and_behavior")
 
 
@@ -314,4 +251,4 @@ if __name__ == "__main__":
     make_fig1_pipeline_status()
     make_fig2_representation_shift()
     make_fig3_semantic_and_behavior()
-    print("Generated all Project 2 B&W figures successfully.")
+    print("Generated all Project 2 Distill-styled figures successfully.")

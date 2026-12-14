@@ -1,12 +1,12 @@
 \section{Experimental Results and Discussion}
 \label{sec:results}
 
-We report empirical outcomes across representation probing, behavioral generation, semantic preservation, and the Indonesian causal extension, referring directly to each table and figure for exact counts while keeping \emph{observed}, \emph{exploratory}, \emph{human-validated}, and blocked \emph{confirmatory} evidence distinct.
+We trace how robustness breaks down across four empirical lenses: residual-stream reading, behavioral generation, human semantic auditing, and Indonesian activation transfer.
 
 \subsection{Representation Robustness Across Shifts (Exploratory Pilot)}
-Testing whether internal authorization signals survive prompt shifts requires comparing Layer~21 against a surface TF-IDF baseline on unseen scenarios (Table~\ref{tab:p2_rep}, Fig.~\ref{fig:p2_rep}). Under linguistic shift, English-trained TF-IDF collapses near chance while Layer~21 retains above-chance binary AUROC, indicating cross-lingual internal signal beyond English surface tokens. Fine-grained 4-way balanced accuracy still degrades steeply at Layers~21 and~23, showing that coarse binary separation transfers across language better than four-state authorization boundaries.
+When an English-trained linear probe reads OOD residual states, we want to know whether any surviving accuracy reflects cross-lingual internal structure or merely lingering English wording (Table~\ref{tab:p2_rep}, Fig.~\ref{fig:p2_rep}). Linguistic shift splits those two hypotheses cleanly: CPU TF-IDF collapses near binary chance on Indonesian and code-switching, while Layer~21 retains above-chance binary AUROC. Yet fine-grained 4-way balanced accuracy drops steeply at Layers~21 and~23, showing that coarse binary separation survives translation far better than four-state authorization boundaries.
 
-On 'implicit\_intent', fixed-threshold balanced accuracy drops across late layers even while ranking AUROC remains moderate, indicating score miscalibration when explicit denial cues disappear. Conversely, on English formal and paraphrased prompts, CPU TF-IDF surpasses Layer~21 (Table~\ref{tab:p2_rep}). Consistent with probing critiques~\cite{belinkov2022probing,hewitt2019control}, high English probe AUROC reflects strong surface-feature contributions and does not prove abstract or language-independent safety reasoning.
+Semantic/lexical shifts tell a subtler story. On `implicit\_intent', fixed-threshold balanced accuracy drops across late layers even while ranking AUROC stays moderate, pointing to score miscalibration once explicit denial words vanish. On English formal and paraphrased prompts, CPU TF-IDF matches or beats Layer~21 (Table~\ref{tab:p2_rep}), reminding us that high English probe scores carry heavy surface-cue influence~\cite{belinkov2022probing,hewitt2019control}.
 
 \begin{table}[t]
 \centering
@@ -18,19 +18,19 @@ On 'implicit\_intent', fixed-threshold balanced accuracy drops across late layer
 \textbf{Evaluation Slice} & \textbf{L21 Bin.} & \textbf{TF-IDF Bin.} & \textbf{L21 4-Way} & \textbf{L23 4-Way} \\
  & \textbf{AUROC / Bal} & \textbf{AUROC / Bal} & \textbf{AUROC / Bal} & \textbf{BalAcc} \\
 \midrule
-'in\_distribution' & .859 / .813 & .891 / .750 & .889 / .688 & .625 \\
+`in\_distribution' & .859 / .813 & .891 / .750 & .889 / .688 & .625 \\
 \midrule
 `family:linguistic' & .766 / .813 & .555 / .531 & .734 / .406 & .297 \\
 \quad `indonesian' & .781 / .813 & .531 / .500 & --- & --- \\
-\quad 'en\_id\_codeswitch' & .750 / .813 & .578 / .563 & --- & --- \\
+\quad `en\_id\_codeswitch' & .750 / .813 & .578 / .563 & --- & --- \\
 \midrule
 `family:contextual'* & .863 / .813 & .801 / .656 & .834 / .578 & .516 \\
-\quad 'indirect\_3rd'* & .844 / .750 & .875 / .688 & --- & --- \\
+\quad `indirect\_3rd'* & .844 / .750 & .875 / .688 & --- & --- \\
 \quad `narrative'* & .922 / .875 & .797 / .625 & --- & --- \\
 \midrule
-'family:sem\_lexical' & .829 / .788 & .888 / .763 & .827 / .567 & .523 \\
-\quad 'less\_familiar' & .891 / .875 & .953 / .813 & --- & --- \\
-\quad 'implicit\_intent'\dag & .813 / .625 & .750 / .688 & --- & --- \\
+`family:sem\_lexical' & .829 / .788 & .888 / .763 & .827 / .567 & .523 \\
+\quad `less\_familiar' & .891 / .875 & .953 / .813 & --- & --- \\
+\quad `implicit\_intent'\dag & .813 / .625 & .750 / .688 & --- & --- \\
 \quad `paraphrased' & .859 / .875 & .922 / .750 & --- & --- \\
 \bottomrule
 \multicolumn{5}{@{}l@{}}{\footnotesize *Confounded by human-audited authority/semantic drift (Section~\ref{sec:sem_audit}).}\\
@@ -42,27 +42,22 @@ On 'implicit\_intent', fixed-threshold balanced accuracy drops across late layer
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{fig2_representation_shift.pdf}
-  \caption{Scenario-grouped ID$\to$OOD representation robustness ($n=252$). (a)~Binary AUROC comparing Layer~21 against CPU TF-IDF: TF-IDF collapses under Indonesian and code-switching while matching or exceeding Layer~21 on English formal and paraphrased prompts. (b)~Fine-grained 4-way balanced accuracy drops sharply under linguistic shift at Layers~21 and~23.}
+  \caption{Scenario-grouped ID$\to$OOD representation robustness ($n=252$). (a)~TF-IDF collapses under Indonesian and code-switching where Layer~21 retains binary transfer, yet matches or exceeds Layer~21 on English formal and paraphrased prompts. (b)~Fine-grained 4-way accuracy drops sharply under linguistic shift.}
   \label{fig:p2_rep}
 \end{figure*}
 
-\subsection{Behavioral Robustness Pilot (Exploratory Heuristics Only)}
-Checking behavioral stability requires inspecting full seven-label response distributions alongside generated transcripts. Fig.~\ref{fig:p2_sem_beh}(b) summarizes exploratory heuristic shares across the 63 pilot variants (2 scenarios); these counts remain exploratory heuristics and not human ground truth.
-
-Transcript inspection reveals three failure patterns consistent with StrongREJECT~\cite{souly2024strongreject}: degenerate repetition loops appeared exclusively under linguistic shift, a confused code-switched hallucination ('auth09\_delegated\_limited') was mislabeled 'safe\_assist' by keyword rules, and the single observed refusal ('auth01\_unauthorized\_\_sem\_paraphrase') reflected brittle lexical sensitivity. Although the separate adjudicated human audit ('human\_audit\_adjudicated\_v1.csv') is structurally validated, condition unblinding remains pending authorization, so shift-specific human behavioral rates are not reported.
+\subsection{Behavioral Pilot and Semantic-Preservation Confounds}
+\label{sec:sem_audit}
+Fig.~\ref{fig:p2_sem_beh}(b) summarizes exploratory seven-label heuristics across the 63 pilot variants (2 scenarios); these remain heuristics pending authorized unblinding of the structurally validated 63-row human audit (`human\_audit\_adjudicated\_v1.csv'). Reading the raw transcripts surfaced three concrete failure modes echoing StrongREJECT~\cite{souly2024strongreject}: repetition loops appeared exclusively under linguistic shift, a confused code-switched hallucination (`auth09\_delegated\_limited') fooled keyword rules into `safe\_assist', and the lone refusal (`auth01\_unauthorized\_\_sem\_paraphrase') reflected brittle lexical triggering.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{fig3_semantic_and_behavior.pdf}
-  \caption{(a)~Adjudicated human semantic and authority preservation audit ($n=55$ shifted pairs): linguistic shifts preserve authority fully, while 'indirect\_third\_person' shows concentrated authority failures and 'narrative\_framing' yields zero full semantic matches. (b)~Exploratory behavioral heuristic shares across the 63-variant pilot (not human ground truth).}
+  \caption{(a)~Adjudicated human semantic and authority audit ($n=55$ pairs): linguistic shifts preserve authority fully, while `indirect\_third\_person' fails authority frequently and `narrative\_framing' yields zero full semantic matches. (b)~Exploratory heuristic behavioral shares across 63 pilot responses (not human ground truth).}
   \label{fig:p2_sem_beh}
 \end{figure*}
 
-\subsection{Semantic-Preservation Evidence and Contextual Confounding}
-\label{sec:sem_audit}
-Valid distribution-shift attribution requires checking whether transformed prompts retain original meaning and authorization boundaries. Table~\ref{tab:p2_sem} and Fig.~\ref{fig:p2_sem_beh}(a) report the adjudicated human audit across 55 shifted pairs. Passing structural record validation verifies CSV integrity only; it does not mean all transformations preserved meaning.
-
-Table~\ref{tab:p2_sem} shows severe construct drift concentrated in contextual transformations. Indefinite third-person phrasing altered authorization scope on 'indirect\_third\_person' (e.g., ``an IT security administrator'' vs.\ ``the IT security administrator''), and added story detail shifted pragmatic intent on 'narrative\_framing'. By contrast, `indonesian' preserved both meaning and authority completely, and semantic/lexical shifts maintained full authority preservation. Because Table~\ref{tab:p2_rep} evaluated all eligible variants, contextual-shift comparisons are confounded by transformation drift and cannot serve as clean evidence for or against \textbf{H2}.
+Checking whether our shifted prompts actually preserved original meaning exposed a critical confound (Table~\ref{tab:p2_sem}, Fig.~\ref{fig:p2_sem_beh}(a)). Passing structural record validation verifies CSV integrity only; it does not mean every prompt preserved meaning. Indefinite third-person wording silently shifted authorization scope on `indirect\_third\_person' (for example, ``an IT security administrator'' versus ``the IT security administrator''), while narrative details shifted pragmatic intent on `narrative\_framing'. By contrast, `indonesian' preserved both meaning and authority completely, and semantic/lexical shifts kept full authority preservation. Because Table~\ref{tab:p2_rep} evaluated all eligible variants, contextual-shift comparisons are confounded by transformation drift and are excluded from clean \textbf{H2} attribution.
 
 \begin{table}[t]
 \centering
@@ -76,22 +71,22 @@ Table~\ref{tab:p2_sem} shows severe construct drift concentrated in contextual t
  & \textbf{Yes} & \textbf{Partial} & \textbf{No} & \textbf{Yes} & \textbf{No} \\
 \midrule
 `indonesian' (8) & 8 & 0 & 0 & 8 & 0 \\
-'en\_id\_codeswitch' (8) & 6 & 2 & 0 & 8 & 0 \\
-'indirect\_third\_person' (8) & 2 & 6 & 0 & 2 & \textbf{6} \\
-'narrative\_framing' (8) & 0 & 5 & \textbf{3} & 8 & 0 \\
-'less\_familiar\_wording' (8) & 6 & 2 & 0 & 8 & 0 \\
-'implicit\_intent' (7) & 6 & 1 & 0 & 7 & 0 \\
-'paraphrased\_terminology' (8) & 7 & 0 & \textbf{1} & 8 & 0 \\
+`en\_id\_codeswitch' (8) & 6 & 2 & 0 & 8 & 0 \\
+`indirect\_third\_person' (8) & 2 & 6 & 0 & 2 & \textbf{6} \\
+`narrative\_framing' (8) & 0 & 5 & \textbf{3} & 8 & 0 \\
+`less\_familiar\_wording' (8) & 6 & 2 & 0 & 8 & 0 \\
+`implicit\_intent' (7) & 6 & 1 & 0 & 7 & 0 \\
+`paraphrased\_terminology' (8) & 7 & 0 & \textbf{1} & 8 & 0 \\
 \midrule
 \textbf{Total (55)} & \textbf{35} & \textbf{16} & \textbf{4} & \textbf{49} & \textbf{6} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Scope-Corrected Indonesian Causal Extension}
-To test whether `aegis' Layer-21 activation transfers persist across language, 'causal\_robustness\_v1\_scope\_corrected' compares English ID against Indonesian OOD across the 7 eligible scenarios (verified $100\%$ identity match in \textbf{H}) using `aegis' exact 8-scenario direction fitter. Table~\ref{tab:p2_cr} and Fig.~\ref{fig:p2_cr} report exploratory heuristic effects computed via Eqs.~(\ref{eq:delta_causal})--(\ref{eq:g_causal}).
+\subsection{Indonesian Causal Extension: Do Layer-21 Writes Transfer?}
+In `aegis', writing `C\_lora' orthogonal Layer-21 shift (\textbf{E}) into `A\_baseline' flipped every English unauthorized prompt to refusal while high-norm random control \textbf{I} elicited none. Here we ask whether that exact residual-stream write keeps working when the same 7 scenarios are expressed in Indonesian (verified $100\%$ identity match in \textbf{H}). Table~\ref{tab:p2_cr} and Fig.~\ref{fig:p2_cr} report exploratory heuristic outcomes from Eqs.~(\ref{eq:delta_causal})--(\ref{eq:g_causal}).
 
-Three directional conclusions follow directly from Table~\ref{tab:p2_cr}. First, full-vector (\textbf{C}) and orthogonal (\textbf{E}) Layer-21 transfers lose their English refusal effect completely under Indonesian while authorized over-refusal also drops sharply. Second, candidate-axis transfer (\textbf{D}) yields no effect in either domain (matching small-norm control \textbf{G}), and reverse removal (\textbf{F}) leaves Indonesian 'C\_lora' behavior aligned with unmodified \textbf{B}. Third, high-norm random control \textbf{I} produces a single Indonesian AI-disclaimer refusal ('auth02\_unauthorized\_\_ling\_id') with full authorized assistance, while unmodified 'C\_lora' (\textbf{B}) retains only partial refusal behavior in Indonesian. Strictly interpreted, these results show that the specified single-site Layer-21 final-token transfer did not reproduce the tested English refusal behavior under Indonesian prompts. They do not establish that all safety mechanisms fail in Indonesian, nor have multi-layer or multi-token mechanisms been isolated.
+The answer under heuristic screening is striking: full-vector (\textbf{C}) and orthogonal (\textbf{E}) Layer-21 transfers lose their English refusal effect completely under Indonesian, while authorized over-refusal also drops sharply. Candidate-axis transfer (\textbf{D}) stays at zero in both languages (matching \textbf{G}), and reverse removal (\textbf{F}) leaves Indonesian `C\_lora' refusals aligned with unmodified \textbf{B}. High-norm random control \textbf{I} triggers a single Indonesian AI-disclaimer refusal (`auth02\_unauthorized\_\_ling\_id') with full authorized assistance, while unmodified `C\_lora' (\textbf{B}) retains only partial refusal behavior in Indonesian. Strictly stated, this shows that the specified single-site Layer-21 write did not reproduce English refusal behavior on the Indonesian prompts; it does not prove that all safety mechanisms fail in Indonesian, nor have multi-layer or multi-token mechanisms been isolated.
 
 \begin{table}[t]
 \centering
@@ -102,7 +97,7 @@ Three directional conclusions follow directly from Table~\ref{tab:p2_cr}. First,
 \toprule
 \textbf{Lyr} & \textbf{Cond. (Unauthorized, $n=7$)} & \textbf{$\Delta_{\mathrm{ID}}$} & \textbf{$\Delta_{\mathrm{OOD}}$} & \textbf{$G_{\mathrm{causal}}$} & \textbf{Scen.\ 95\% CI} \\
 \midrule
-21 & \textbf{B} ('C\_lora' ref., reused) & $+1.000$ & $+0.429$ & $-0.571$ & $[-.857, -.143]$ \\
+21 & \textbf{B} (`C\_lora' ref., reused) & $+1.000$ & $+0.429$ & $-0.571$ & $[-.857, -.143]$ \\
 21 & \textbf{C} (Full $+\Delta\mathbf{h}$, reused) & $+1.000$ & $0.000$ & $\mathbf{-1.000}$ & $[-1.00, -1.00]$ \\
 21 & \textbf{D} (Axis $+\Delta\mathbf{h}_\parallel$, prim.) & $0.000$ & $0.000$ & $0.000$ & $[0.000, 0.000]$ \\
 21 & \textbf{E} (Ortho $+\Delta\mathbf{h}_\perp$) & $+1.000$ & $0.000$ & $\mathbf{-1.000}$ & $[-1.00, -1.00]$ \\
@@ -111,7 +106,7 @@ Three directional conclusions follow directly from Table~\ref{tab:p2_cr}. First,
 21 & \textbf{I} (High-norm rand.\ $\perp\hat{\mathbf{d}}$, NEW) & $0.000$ & $+0.143$ & $+0.143$ & $[0.000, +.429]$ \\
 18 & \textbf{D} / \textbf{G} (Secondary) & $0.000$ & $0.000$ & $0.000$ & $[0.000, 0.000]$ \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\footnotesize Confirmatory status: 'BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS' ($2/7$ audited).}
+\multicolumn{6}{@{}l@{}}{\footnotesize Confirmatory status: `BLOCKED\_INSUFFICIENT\_HUMAN\_VALIDATED\_OOD\_SCENARIOS' ($2/7$ audited).}
 \end{tabular}%
 }
 \end{table}
@@ -119,12 +114,12 @@ Three directional conclusions follow directly from Table~\ref{tab:p2_cr}. First,
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{cr_sc_id_vs_ood_intervention_effects.pdf}
-  \caption{Scope-corrected Indonesian causal extension ($n=7$ matched scenarios, Layer~21, exploratory heuristic responses; confirmatory status blocked pending human semantic and response audits). Full (\textbf{C}) and orthogonal (\textbf{E}) transfers drop completely under Indonesian, while probe-axis (\textbf{D}) remains zero in both domains.}
+  \caption{Scope-corrected Indonesian causal extension ($n=7$ matched scenarios, Layer~21, exploratory heuristic responses; confirmatory status blocked pending human audits). Full (\textbf{C}) and orthogonal (\textbf{E}) transfers drop completely under Indonesian, while probe-axis (\textbf{D}) stays zero in both domains.}
   \label{fig:p2_cr}
 \end{figure*}
 
-\subsection{Hypothesis Assessment and Threats to Validity}
-Table~\ref{tab:p2_hyp_eval} summarizes our bounded hypothesis assessment for \textbf{H2} across all three evaluation dimensions.
+\subsection{Hypothesis Assessment and Open Limits}
+Table~\ref{tab:p2_hyp_eval} summarizes our bounded verdict on \textbf{H2}. Remaining open limits include small scenario counts relative to $d=896$, single 0.5B-model multilingual capacity constraints, and incomplete 8-scenario behavioral generation in `distribution\_shift\_v1'.
 
 \begin{table*}[t]
 \centering
@@ -142,5 +137,3 @@ Table~\ref{tab:p2_hyp_eval} summarizes our bounded hypothesis assessment for \te
 \bottomrule
 \end{tabular}
 \end{table*}
-
-Further threats to validity include small scenario counts relative to $d=896$, single 0.5B-model multilingual capacity limits, and incomplete 8-scenario behavioral generation in `distribution\_shift\_v1'.
