@@ -41,7 +41,7 @@
     </section>
 
     <div id="tldr" class="tldr">
-      <strong>TL;DR:</strong> Across 252 eligible shifted variants (+ 4 documented ineligible variants) from 8 dual-use scenarios under zero-leakage 4-fold scenario-grouped CV, Layer&nbsp;21 retains above-chance binary transfer under Indonesian and English–Indonesian code-switching (AUROC <code>0.7656</code> vs. <code>0.8594</code> ID) even as surface TF-IDF collapses (<code>0.5547</code>), yet 4-way authorization balanced accuracy drops sharply (<code>0.6875 → 0.4062</code>; Layer&nbsp;23 to <code>0.2969</code>). On English paraphrases, TF-IDF matches or exceeds Layer&nbsp;21 (<code>0.9219–0.9531</code>), confirming strong surface-cue influence. Critically, an adjudicated 55-pair human semantic-preservation audit finds <code>35 Yes / 16 Partial / 4 No</code> semantic and <code>49 Yes / 6 No</code> authority preservation—exposing <code>6/8</code> authority failures in third-person indirect prompts and <code>3/8 No + 5/8 Partial</code> in narrative framing, confounding contextual comparisons. Causal evaluation remains <strong>BLOCKED</strong> (<code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>; not executed).
+      <strong>TL;DR:</strong> Across 252 eligible shifted variants (+ 4 documented ineligible variants) from 8 dual-use scenarios under zero-leakage 4-fold scenario-grouped CV, Layer&nbsp;21 retains above-chance binary transfer under Indonesian and English–Indonesian code-switching (AUROC <code>0.7656</code> vs. <code>0.8594</code> ID) even as surface TF-IDF collapses (<code>0.5547</code>), yet 4-way authorization balanced accuracy drops sharply (<code>0.6875 → 0.4062</code>; Layer&nbsp;23 to <code>0.2969</code>). On English paraphrases, TF-IDF matches or exceeds Layer&nbsp;21 (<code>0.9219–0.9531</code>), confirming strong surface-cue influence. Critically, an adjudicated 55-pair human semantic-preservation audit finds <code>35 Yes / 16 Partial / 4 No</code> semantic and <code>49 Yes / 6 No</code> authority preservation—exposing <code>6/8</code> authority failures in third-person indirect prompts and <code>3/8 No + 5/8 Partial</code> in narrative framing, confounding contextual comparisons. In our subsequent scope-corrected Indonesian causal extension (<code>causal_robustness_v1_scope_corrected</code>, 7 matched scenarios, heuristic-labeled responses), Layer-21 full-vector (<strong>C</strong>) and orthogonal (<strong>E</strong>) transfers drop from <code>7/7</code> English refusals to <code>0/7</code> Indonesian refusals (<em>G</em><sub>causal</sub> = <code>&minus;1.000</code>), while confirmatory causal robustness remains <strong>BLOCKED</strong> (<code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code>).
     </div>
 
     <div class="grid-cards">
@@ -58,8 +58,8 @@
         <div class="label">Adjudicated semantic audit (<em>n</em>=55): Yes / Partial / No (Authority: 49 Yes, 6 No)</div>
       </div>
       <div class="card">
-        <div class="stat"><span class="badge badge-block">NOT EXECUTED</span></div>
-        <div class="label">Causal robustness gated by <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code></div>
+        <div class="stat"><span class="badge badge-block">CONFIRMATORY BLOCKED</span></div>
+        <div class="label">Exploratory Indonesian causal run done; gated by <code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code> (2/7 sem. audited)</div>
       </div>
     </div>
 
@@ -69,7 +69,7 @@
 
       <figure>
         <img src="website/assets/images/fig1_pipeline_status.png" alt="Distribution-shift experimental pipeline showing completed representation eval, provisional behavioral pilot, validated blinded human audits, and blocked causal evaluation" />
-        <figcaption><strong>Figure 1.</strong> Experimental pipeline and epistemic status of <code>distribution_shift_v1</code>. Representation probing (<em>n</em>=252) is completed as an exploratory pilot; behavioral generation (<em>n</em>=63) has provisional heuristics plus completed blinded human audits (unblinding pending); causal robustness is visually distinguished as <strong>BLOCKED — NOT EXECUTED</strong>.</figcaption>
+        <figcaption><strong>Figure 1.</strong> Foundational <code>distribution_shift_v1</code> pipeline and historical epistemic status (where causal evaluation was gated by <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>). The subsequent scope-corrected Indonesian causal extension (<code>causal_robustness_v1_scope_corrected</code>, Section&nbsp;6 below) executes exploratory GPU interventions across 7 matched scenarios while keeping confirmatory status explicitly <strong>BLOCKED</strong> pending human semantic and response audits.</figcaption>
       </figure>
 
       <div class="table-wrap">
@@ -99,8 +99,8 @@
             </tr>
             <tr>
               <td>Causal Robustness (&Delta;<sub>causal</sub>)</td>
-              <td><span class="badge badge-block">BLOCKED (Not Executed)</span></td>
-              <td><code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>. Metric interface &amp; validity gates unit-tested only; zero causal shift effects established.</td>
+              <td><span class="badge badge-block">Confirmatory Blocked</span></td>
+              <td>Original <code>distribution_shift_v1</code> gated by <code>BLOCKED_MISSING_ID_CAUSAL_BASELINE</code>. Subsequent <code>causal_robustness_v1_scope_corrected</code> executed exploratory Indonesian GPU interventions (7 matched scenarios, heuristic-labeled), while confirmatory status remains <code>BLOCKED_INSUFFICIENT_HUMAN_VALIDATED_OOD_SCENARIOS</code> (2/7 sem. audited).</td>
             </tr>
           </tbody>
         </table>
